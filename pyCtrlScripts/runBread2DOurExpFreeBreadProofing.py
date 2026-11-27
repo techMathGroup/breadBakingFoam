@@ -21,7 +21,6 @@ from compExpSimSingleGraphFromDat import saveFigPostProcess
 # CASE FOLDERS==========================================================
 baseCaseDir = '../tutorials/breadAx2DOurExp/' # -- base case for simulation
 # outFolder = '../ZZ_cases/afterProofing2/'
-outFolder = '../ZZ_cases/01OurSims/988_wholeSim_nIter_40_TGOpen_90_bakC_25_gasPerm1e11_TauExp1000_mS06/'
 # expDir = os.path.join('..', 'Experiments2026') # -- when comparing experiments
 
 # WHAT SHOULD RUN=======================================================
@@ -39,14 +38,14 @@ proofing = True  # -- proofing included
 
 # DEFINE PARAMETERS=====================================================
 '''Geometry parameters'''
-mSStep = 0.06e-2 # -- aproximate computational cell size
+mSStep = 0.05e-2 # -- aproximate computational cell size
 
 # for expNum in range(len(experiments)): 
 for expNum in range(1): 
 
     '''Internal transport parameters'''
     DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
-    Dl = 6e-11  # -- liquid water difusivity in the dough
+    Dl = 5e-11  # -- liquid water difusivity in the dough
     tortOpen = 2.4   # -- tortuosity
     tortClosed = 70   # -- tortuosity (not used)
 
@@ -56,7 +55,7 @@ for expNum in range(1):
     lambdaS = 0.42  # -- heat conductivity of the solid phase (works with addiditional)
 
     # -- intrinsic gas permeabilities of raw and baked bread
-    gasPermeabilityRaw = 0.9e-15
+    gasPermeabilityRaw = 0.5e-15
     gasPermeabilityBaked = 1e-11
 
     # -- heat capacities for the individual phases
@@ -66,10 +65,10 @@ for expNum in range(1):
     CpL = 4200  # -- liquid phase
 
     # -- mass density for the individual phases
-    rhoS = 865
+    rhoS = 909
 
     # -- initial dough volumetric fraction
-    alphaD0 = 0.91 
+    alphaD0 = 0.87 
     if not proofing:
         alphaD0 = 0.43
         rhoS = 1387
@@ -85,38 +84,51 @@ for expNum in range(1):
     n = 0.38
 
     # -- pre-exponential factor and Tm in CO2 generation kinetics in equation (32) in https://doi.org/10.1002/aic.10518  in (kg/m3/s)
-    R0 = 2.3e-3  
+    # R0 = 2.3e-3  
+    # R0 = 1.2e-3  
+    # R0 = 1.08E-06  
+    R0 = 2e-3  
+    # R0 = 1.2e-3  
     # R0 = 1.8e-3  
     Tm = 313
     deltaT = 14
+    # deltaT = 10
 
     '''Mechanical properties'''
     withDeformation = 1 # -- turn on (1) /off (0) deformation
 
     nu = 0.14   # -- Poisson ratio
     E = 30000   # -- Youngs modulus (legacy -- not used) 
-    mu0Raw = 147   # kappa = 2*mu*nu/(1-2*nu)   
-    muV1Raw = 7400 
+    # muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
+    muInfRaw = 250   # kappa = 2*mu*nu/(1-2*nu)   
+    # muV1Raw = 15600 
+    # muV1Raw = 7400 
+    muV1Raw = 25000 
     bakedCoeff = 25
-    tau1 = 1.6
-    TOpenG = 90
+    bakedCoeff = 14
+    # tau1 = 1.6
+    tau1 = 3.4
+    # bakedForTau = 20
+    bakedForTau = 10
+    bakedForSV = 1
+    TOpenG = 95
 
     '''Numerics and time control'''
     if proofing:
         timeProofing = 2400
     else:
         timeProofing = 200
-    timeStepProofing = 20 # -- computational time step for proofing
+    timeStepProofing = 2 # -- computational time step for proofing
     timeStepSim = 0.5  # -- computational time step for deformable simulation
     timeStepSimNonDef = 0.5  # -- computational time step non-deformable simulation
-    plusTime1 = 600 # -- how long to run with deformation 
-    plusTime2 = 750 # -- how long to run without deformation
+    plusTime1 = 500 # -- how long to run with deformation 
+    plusTime2 = 600 # -- how long to run without deformation
 
     writeInt = 30   # -- how often to write results
     writeIntProofing = 200    # -- how often to write results during proofing
-    nIterProofing = 300  # -- number of iterations in each time step
-    nIterSim = 30  # -- number of iterations in each time step
-    nIterSimNonDef = 50  # -- number of iterations in each time step
+    nIterProofing = 100  # -- number of iterations in each time step
+    nIterSim = 100  # -- number of iterations in each time step
+    nIterSimNonDef = 100  # -- number of iterations in each time step
     dynSolver = 'breadBakingFoam'   # -- used solver
     # dynSolver = 'breadBakingFoamScratch'   # -- used solver
     nCores = 8 # -- number of cores to run the simulation
@@ -126,20 +138,20 @@ for expNum in range(1):
     # writeIntProofing = 2400    # -- how often to write results during proofing
 
     # -- relaxation factors
-    DRelaxKyn = 0.1
+    DRelaxKyn = 1
     DFinalRelax = 1
 
     # -- proofing
     omegaVRelaxKyn = 1
     omegaCRelaxKyn = 1
-    pGRelaxKyn = 1
+    pGRelaxKyn = 0.7
 
     # -- deformation simulation
-    omegaVRelax = 0.2
-    omegaCRelax = 0.2
-    pGRelax = 0.2
-    DRelax = 0.8
-    TRelaxKyn = 0.2
+    omegaVRelax = 0.3
+    omegaCRelax = 0.3
+    pGRelax = 0.7
+    DRelax = 1
+    TRelaxKyn = 0.3
 
     # -- non-deformation simulation
     pGRelaxNonDef = 1
@@ -148,7 +160,7 @@ for expNum in range(1):
     TNonDef = 0.1
 
     '''Boundary and initial conditions'''
-    TProofing = 301
+    TProofing = 303.5
     TStart = 298
     TTop = 200
     TBottom = 200
@@ -158,9 +170,11 @@ for expNum in range(1):
     kMBottomOmega = 0.01
 
     alphaG = 10 # -- external heat transfer coeficient 
-    alphaGBottom = 14
+    alphaGBottom = 14   # -- external heat transfer coeficient 
     
-     # -- external heat transfer coeficient 
+
+    outFolder = '../ZZ_cases/01OurSims/912_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g/' %(timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw)
+
 
     '''Post-processing'''
     fig, axs = plt.subplots(1, 1, figsize=(16, 9))  # figure with plots
@@ -177,16 +191,15 @@ for expNum in range(1):
     dX, dY, dZ = dA, dA, dA                                  
     x0 = y0 = z0 = 0.0      
     grX = grY = grZ = "1.0"
-    kappa0Raw = 2*mu0Raw*nu/(1-2*nu)
+    lambdaInfRaw = 2*muInfRaw*nu/(1-2*nu)
     muV2Raw = 0
-    # kappaV1Raw = 2*muV1Raw*nu/(1-2*nu)
-    kappaV1Raw = 0
-    mu0Baked = mu0Raw * bakedCoeff
-    kappa0Baked = 2*mu0Baked*nu/(1-2*nu)
+    lambdaVRaw = 2*muV1Raw*nu/(1-2*nu)
+    # lambdaVRaw = 0
+    muInfBaked = muInfRaw * bakedCoeff
+    lambdaInfBaked = 2*muInfBaked*nu/(1-2*nu)
     tau2 = 1
     tGelat = 65
     tau0 = 10
-    node = "kraken-x3"
 
     # -- prepare blockMeshDict using luckas python class
     if prepBlockMesh:   
@@ -333,14 +346,16 @@ for expNum in range(1):
         [
             # ['constant/mechanicalProperties', 'nu', str(nu), 'bread'],
             ['constant/mechanicalProperties', 'E', str(E), 'bread'],
-            ['constant/mechanicalProperties', 'mu0Raw', str(mu0Raw), 'bread'],
-            ['constant/mechanicalProperties', 'kappa0Raw', str(kappa0Raw), 'bread'],
+            ['constant/mechanicalProperties', 'muInfRaw', str(muInfRaw), 'bread'],
+            ['constant/mechanicalProperties', 'lambdaInfRaw', str(lambdaInfRaw), 'bread'],
             ['constant/mechanicalProperties', 'muV1Raw', str(muV1Raw), 'bread'],
             ['constant/mechanicalProperties', 'muV2Raw', str(muV2Raw), 'bread'],
-            ['constant/mechanicalProperties', 'kappaVRaw', str(kappaV1Raw), 'bread'],
-            ['constant/mechanicalProperties', 'mu0Baked', str(mu0Baked), 'bread'],
-            ['constant/mechanicalProperties', 'kappa0Baked', str(kappa0Baked), 'bread'],
+            ['constant/mechanicalProperties', 'lambdaVRaw', str(lambdaVRaw), 'bread'],
+            ['constant/mechanicalProperties', 'muInfBaked', str(muInfBaked), 'bread'],
+            ['constant/mechanicalProperties', 'lambdaInfBaked', str(lambdaInfBaked), 'bread'],
             ['constant/mechanicalProperties', 'tau1', str(tau1), 'bread'],
+            ['constant/mechanicalProperties', 'bakedForTau', str(bakedForTau), 'bread'],
+            ['constant/mechanicalProperties', 'bakedForSV', str(bakedForSV), 'bread'],
             ['constant/mechanicalProperties', 'tau2', str(tau2), 'bread'],
             ['constant/mechanicalProperties', 'tGelat', str(tGelat), 'bread'],
         ]

@@ -1,6 +1,6 @@
 // -- surface liquid flux by Lucas
 tmp<volVectorField> jL = -dKoeffLucas * ((Finv.T() & fvc::grad(awPSat)));
-surfaceScalarField jLSurf = fvc::interpolate(J * (Finv & jL)) & physics->mesh().Sf();
+jLSurf = fvc::interpolate(J * (Finv & jL)) & physics->mesh().Sf();
 
 // -- disable flux through boundaries
 forAll(jLSurf.boundaryField(), patchI)
@@ -12,6 +12,15 @@ forAll(jLSurf.boundaryField(), patchI)
         {
             jLSurfP[faceI] = 0;
         }
+    }
+}
+
+surfaceScalarField omegaVSurf = fvc::interpolate(omegaV);
+forAll(jLSurf, faceI)
+{
+    if (omegaVSurf[faceI] < SMALL)
+    {
+        jLSurf[faceI] = 0;
     }
 }
 

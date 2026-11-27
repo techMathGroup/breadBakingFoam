@@ -139,6 +139,7 @@ int main(int argc, char *argv[])
 
                 // -- fermentation source (kg/m3/s)
                 mCO2 = R0*Foam::exp(-Foam::pow((T - Tm) / deltaT, 2));
+                // mCO2 = R0*alphaD0*(rhoSScalar/dummyRho*(1 + moisture))*Foam::exp(-Foam::pow((T - Tm) / deltaT, 2));
                 mCO2.correctBoundaryConditions();
                 
                 // -- calculation of pre-coefficients for flux calculations
@@ -162,6 +163,8 @@ int main(int argc, char *argv[])
                 jVE.correctBoundaryConditions();
                 jCE.correctBoundaryConditions();
                 jAE.correctBoundaryConditions();
+
+                // jCO2Sf = physics->mesh().Sf() & fvc::interpolate(jCE);
 
                 if (i % 2 == 0)
                 {
@@ -208,6 +211,8 @@ int main(int argc, char *argv[])
                     rhoG = Mg / univR / T * pG;
                     rhoG.correctBoundaryConditions();
                 }
+
+                #include "crustEq.H"
 
                 // -- last species
                 omegaAir = 1.0 - omegaV - omegaC;

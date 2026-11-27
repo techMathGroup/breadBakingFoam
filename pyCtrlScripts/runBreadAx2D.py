@@ -17,7 +17,7 @@ import os
 
 # CASE FOLDERS==========================================================
 baseCaseDir = '../tutorials/breadAx2D/' # -- base case for simulation
-outFolder = '../ZZ_cases/94_ref_NOITERAFTER/'
+outFolder = '../ZZ_cases/00_breads/91_ref_/'
 # outFolder = '../ZZ_cases/00_breads/newImpl_lambda04const_tortClo40_tortOpen10_3_kmpClosed1_open02_newKin/'
 
 # WHAT SHOULD RUN=======================================================
@@ -70,12 +70,14 @@ CpL = 4200  # -- liquid phase
 # -- mass densities for the individual phases
 rhoS = 507  # -- solid density    
 # rhoS = 764  # -- solid density    
-# rhoL = 1000  # -- liquid density   
+# rhoL = 1000  # -- liquid density 
+# -- initial dough volumetric fraction
+alphaD0 = 0.39   
 
 '''Evaporation and CO2 generation parameters'''
 # -- evaporation / condensation coeficient in Hertz-Knudsen equation
-kMPCOpen = 0.015
-kMPCClosed = 0.015
+kMPCOpen = 0.01
+kMPCClosed = 0.01
 
 # -- parameters for Oswin model (https://doi.org/10.1016/0260-8774(91)90020-S) (legacy -- not used)
 evCoef1 = -0.0071
@@ -90,32 +92,35 @@ deltaT = 10
 
 # R0 = 1.8e-3
 # # Tm = 313
-deltaT = 14
+# deltaT = 14
 
 '''Mechanical properties'''
 withDeformation = 1 # -- turn on (1) /off (0) deformation
 # withDeformation = 0 # -- turn on (1) /off (0) deformation
 nu = 0.14   # -- Poisson ratio
 E = 30000   # -- Youngs modulus
-mu0Raw = 230    # kappa = 2*mu*nu/(1-2*nu)  
-muV1Raw = 7400
-bakedCoeff = 8
+muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
+muV1Raw = 7400 
+bakedCoeff = 25
 tau1 = 1.6
+bakedForTau = 20
+bakedForSV = 1
+TOpenG = 95
 
 
 '''Numerics'''
 timeStep = 0.25    # -- computational time step
-plusTime1 = 360 # -- how long to run with deformation
-plusTime2 = 540 # -- how long to run without deformation
+plusTime1 = 900 # -- how long to run with deformation
+plusTime2 = 0 # -- how long to run without deformation
 writeInt = 10   # -- how often to write results
-nIter = 40  # -- number of iterations in each time step
+nIter = 20  # -- number of iterations in each time step
 dynSolver = 'breadBakingFoam'   # -- used solver
 nCores = 4 # -- number of cores to run the simulation
 
 TRelaxAfter = 0.3
 
 # -- relaxation factors
-DRelax = 0.8
+DRelax = 0.4
 DFinalRelax = 1
 
 '''Boundary conditions'''
@@ -140,16 +145,15 @@ dA = mSStep
 dX, dY, dZ = dA, dA, dA                                  
 x0 = y0 = z0 = 0.0      
 grX = grY = grZ = "1.0"
-kappa0Raw = 2*mu0Raw*nu/(1-2*nu)
+lambdaInfRaw = 2*muInfRaw*nu/(1-2*nu)
 muV2Raw = 0
-# kappaV1Raw = 2*muV1Raw*nu/(1-2*nu)
-kappaV1Raw = 0
-mu0Baked = mu0Raw * bakedCoeff
-kappa0Baked = 2*mu0Baked*nu/(1-2*nu)
+lambdaVRaw = 2*muV1Raw*nu/(1-2*nu)
+# lambdaVRaw = 0
+muInfBaked = muInfRaw * bakedCoeff
+lambdaInfBaked = 2*muInfBaked*nu/(1-2*nu)
 tau2 = 1
 tGelat = 65
-tau0 = 7
-node = "kraken-x3"
+tau0 = 10
 
 # -- prepare blockMeshDict using luckas python class
 if prepBlockMesh:
@@ -184,7 +188,8 @@ baseCase.setParameters(
         # ['constant/transportProperties', 'tort', str(tort), ''],
         ['constant/transportProperties', 'tortOpen', str(tortOpen), ''],
         ['constant/transportProperties', 'tortClosed', str(tortClosed), ''],
-        
+        ['constant/transportProperties', 'alphaD0', str(alphaD0), ''],
+        ['constant/transportProperties', 'TOpenG', str(TOpenG), ''],
     ]
 )
 
@@ -242,14 +247,16 @@ baseCase.setParameters(
     [
         # ['constant/mechanicalProperties', 'nu', str(nu), 'bread'],
         ['constant/mechanicalProperties', 'E', str(E), 'bread'],
-        ['constant/mechanicalProperties', 'mu0Raw', str(mu0Raw), 'bread'],
-        ['constant/mechanicalProperties', 'kappa0Raw', str(kappa0Raw), 'bread'],
+        ['constant/mechanicalProperties', 'muInfRaw', str(muInfRaw), 'bread'],
+        ['constant/mechanicalProperties', 'lambdaInfRaw', str(lambdaInfRaw), 'bread'],
         ['constant/mechanicalProperties', 'muV1Raw', str(muV1Raw), 'bread'],
         ['constant/mechanicalProperties', 'muV2Raw', str(muV2Raw), 'bread'],
-        ['constant/mechanicalProperties', 'kappaVRaw', str(kappaV1Raw), 'bread'],
-        ['constant/mechanicalProperties', 'mu0Baked', str(mu0Baked), 'bread'],
-        ['constant/mechanicalProperties', 'kappa0Baked', str(kappa0Baked), 'bread'],
+        ['constant/mechanicalProperties', 'lambdaVRaw', str(lambdaVRaw), 'bread'],
+        ['constant/mechanicalProperties', 'muInfBaked', str(muInfBaked), 'bread'],
+        ['constant/mechanicalProperties', 'lambdaInfBaked', str(lambdaInfBaked), 'bread'],
         ['constant/mechanicalProperties', 'tau1', str(tau1), 'bread'],
+        ['constant/mechanicalProperties', 'bakedForTau', str(bakedForTau), 'bread'],
+        ['constant/mechanicalProperties', 'bakedForSV', str(bakedForSV), 'bread'],
         ['constant/mechanicalProperties', 'tau2', str(tau2), 'bread'],
         ['constant/mechanicalProperties', 'tGelat', str(tGelat), 'bread'],
     ]
@@ -283,7 +290,7 @@ if withKynuti:
     if runWithSlurm:
         baseCase.runCommands(
             [            
-                'srun -n%d --nodelist=%s %s -parallel > log.Kynuti' %(nCores, node, dynSolver),
+                'srun -n%d %s -parallel > log.Kynuti' %(nCores, dynSolver),
             ]
         )
     else:
@@ -318,7 +325,7 @@ if runDynSim:
         if runWithSlurm:
             baseCase.runCommands(
                 [            
-                    'srun -n%d --nodelist=%s %s -parallel > log.%s' %(nCores, node, dynSolver, dynSolver),
+                    'srun -n%d %s -parallel > log.%s' %(nCores, dynSolver, dynSolver),
                 ]
             )
         else:
@@ -354,7 +361,7 @@ if runDynSim:
             if runWithSlurm:
                 baseCase.runCommands(
                     [            
-                        'srun -n%d --nodelist=%s %s -parallel > log.%s_2' %(nCores, node, dynSolver, dynSolver),
+                        'srun -n%d %s -parallel > log.%s_2' %(nCores, dynSolver, dynSolver),
                     ]
                 )
             else:
@@ -401,10 +408,10 @@ if runPostProcess:
         if runWithSlurm:
             baseCase.runCommands(
                 [
-                    'srun -n%d --nodelist=%s postProcess -parallel -func "probeZhang" -dict system/probeZhang > log.postProcess'%(nCores, node),
-                    'srun -n%d --nodelist=%s postProcess -parallel -func "patchIntegrate(CO2Flux,name=sides)" > log.CO2Flux'%(nCores, node),
+                    'srun -n%d postProcess -parallel -func "probeZhang" -dict system/probeZhang > log.postProcess'%(nCores),
+                    'srun -n%d postProcess -parallel -func "patchIntegrate(CO2Flux,name=sides)" > log.CO2Flux'%(nCores),
                     'rm -rf processor*/0',
-                    'srun -n%d --nodelist=%s intMoisture -parallel > log.intMoisture'%(nCores, node),
+                    'srun -n%d  intMoisture -parallel > log.intMoisture'%(nCores),
                 ]
             )
         else:

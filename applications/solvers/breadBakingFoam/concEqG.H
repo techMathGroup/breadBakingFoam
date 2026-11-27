@@ -23,6 +23,8 @@ fvScalarMatrix pGEq
     // -- linearization of evaporation
     - fvm::Sp(J * kMPC * availSurf / univR / Foam::pow(T / dummyT, 0.5) / dummyT * yV * molMV, pG)
     + J * kMPC * availSurf / univR / Foam::pow(T / dummyT, 0.5) / dummyT * yV * molMV * pG
+
+    // - liquidOutFlux
 );
 
 pGEq.relax();

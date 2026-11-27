@@ -17,7 +17,7 @@ FoamFile
 
 solvers
 {
-    "(moisture|XCO2InL)"
+    "(moisture|XCO2InL|alphaCrust)"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
@@ -25,7 +25,7 @@ solvers
         relTol          0.01;
     }
 
-    "(moisture|XCO2InL)Final"
+    "(moisture|XCO2InL|alphaCrust)Final"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
@@ -105,7 +105,7 @@ relaxationFactors
         gammaSnGradCorr(T)_0 0.5;
         snGradCorr(D) 0.5;
         // omegaV 0.99;
-        // D 0.999;
+        // D 0.9;
         // pG 0.9;
         // DFinal 0.99;
     }

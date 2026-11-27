@@ -23,6 +23,8 @@ fvScalarMatrix omegaVEq
 
     - fvm::Sp(J * kMPC * availSurf * Mg / univR / Foam::pow(T / dummyT, 0.5) / dummyT * pG, omegaV)
     + J * kMPC * availSurf * Mg / univR / Foam::pow(T / dummyT, 0.5) / dummyT * pG * omegaV
+
+    // - liquidOutFlux
 );
 
 omegaVEq.relax();

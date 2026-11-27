@@ -276,6 +276,7 @@ void Foam::breadDFloorFvPatchVectorField::evaluate(const Pstream::commsTypes)
             nCurrent /= mag(nCurrent);
 
             vectorField gradDForcedBound = (- (nCurrent & sigmaBound) + impKBound * (n & gradDBound)) * rImpKBound;
+            // vectorField gradDForcedBound = (- (sigmaBound & nCurrent) + impKBound * (n & gradDBound)) * rImpKBound;
             // vectorField gradDForcedBound = (-nCurrent * pressure - (nCurrent & sigmaBound) + impKBound * (n & gradDBound)) * rImpKBound;
 
             // vectorField DNew = DIntField + gradDForcedBound/patch().deltaCoeffs();
@@ -289,7 +290,7 @@ void Foam::breadDFloorFvPatchVectorField::evaluate(const Pstream::commsTypes)
                     this->refGrad()[faceI] = vector(0,0,0);
                     vector oprava = DBound[faceI];
                     // oprava[0] = DBound[faceI][0] + (floorPos_ - CfBound[faceI][0] - DBound[faceI][0]) * 0.5;
-                    oprava[0] = (floorPos_ - CfBound[faceI][0]) * 0.995;
+                    oprava[0] = (floorPos_ - CfBound[faceI][0]) * 0.95;
                     this->refValue()[faceI] = oprava;
                 }
                 else

@@ -4,7 +4,8 @@
     (
         (alphaD0 * rhoSScalar * (CpS + moisture * CpL) + J * alphaG * rhoG * (omegaV * CpVapor + omegaC * CpCO2 + omegaAir * CpAir)) * fvm::ddt(T) 
         + (dHConst + (CpVapor - CpL) * (T - TRef)) * (J * evRate)
-        + (dHConst + CpL * (T - TRef)) * liquidOutFlux
+        + (dHConst + (CpVapor - CpL) * (T - TRef)) * liquidOutFlux
+        // + (CpL * (T - TRef)) * liquidOutFlux
 
         == 
 

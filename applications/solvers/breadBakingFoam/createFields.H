@@ -596,6 +596,22 @@ jAE.correctBoundaryConditions();
 // );
 // sumJiHi.correctBoundaryConditions();
 
+
+// surfaceScalarField jCO2Sf
+// (
+//     IOobject
+//     (
+//         "jCO2Sf",
+//         runTime.timeName(),
+//         physics->mesh(),
+//         IOobject::READ_IF_PRESENT,
+//         writeOption2
+//     ),
+//     // physics->mesh(),
+//     physics->mesh().Sf() & fvc::interpolate(jCE)
+// );
+// jCO2Sf.correctBoundaryConditions();
+
 volScalarField dPSatAwdT
 (
     IOobject
@@ -701,18 +717,18 @@ mCO2Dis.correctBoundaryConditions();
 // );
 // jL.correctBoundaryConditions();
 
-// surfaceScalarField jLSurf
-// (
-//     IOobject
-//     (
-//         "jLSurf",
-//         runTime.timeName(),
-//         physics->mesh(),
-//         IOobject::READ_IF_PRESENT,
-//         IOobject::NO_WRITE
-//     ),
-//     - linearInterpolate(Finv & (dKoeffLucas * ((Finv.T() & fvc::grad(pV))))) & physics->mesh().Sf()
-// );
+surfaceScalarField jLSurf
+(
+    IOobject
+    (
+        "jLSurf",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::READ_IF_PRESENT,
+        IOobject::NO_WRITE
+    ),
+    - linearInterpolate(Finv & (dKoeffLucas * ((Finv.T() & fvc::grad(pV))))) & physics->mesh().Sf()
+);
 
 volScalarField pCSat
 (
@@ -728,7 +744,7 @@ volScalarField pCSat
     "calculated"
 );
 
-surfaceScalarField jLSurf = - linearInterpolate(Finv & (dKoeffLucas * ((Finv.T() & fvc::grad(pV))))) & physics->mesh().Sf();
+// surfaceScalarField jLSurf = - linearInterpolate(Finv & (dKoeffLucas * ((Finv.T() & fvc::grad(pV))))) & physics->mesh().Sf();
 
 volScalarField liquidOutFlux
 (

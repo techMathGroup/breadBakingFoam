@@ -1,16 +1,16 @@
-volScalarField kCrust = 52*dimensionedScalar("kCrust", dimless/dimTime, 42e3) * Foam::exp(- 64151 / (8.314 * T/dummyT));
+volScalarField kCrust = dimensionedScalar("kCrust", dimless/dimTime, 42e3) * Foam::exp(- 64151 / (8.314 * T/dummyT));
 
 
 // -- crust formation
 fvScalarMatrix crustEq
 (
     // -- accumulation
-    fvm::ddt(J,alphaCrust)
+    fvm::ddt(alphaCrust)
 
     ==
 
     // -- evaporation source
-    J*kCrust * (1-alphaCrust)
+    kCrust * (1-alphaCrust)
 );
 
 crustEq.relax();

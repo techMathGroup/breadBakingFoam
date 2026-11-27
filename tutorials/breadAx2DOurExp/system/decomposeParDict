@@ -15,10 +15,19 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-numberOfSubdomains	2;
+// numberOfSubdomains	2;
 
-method          scotch;
+// method          scotch;
 
 // n (2 1 1);
 
+numberOfSubdomains 8;
+
+method simple;
+
+simpleCoeffs
+{
+    n       (4 2 1);   // x y z: 4 × 2 × 1 = 8
+    delta   0.001;
+}
 // ************************************************************************* //
