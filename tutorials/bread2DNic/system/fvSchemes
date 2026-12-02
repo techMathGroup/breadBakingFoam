@@ -1,0 +1,87 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  10
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+d2dt2Schemes
+{
+    default             steadyState;
+    // default            backward;
+}
+
+
+ddtSchemes
+{
+    default            backward;
+    // default            CrankNicolson 0.9;
+    d2dt2(D_0)         steadyState;
+    d2dt2(D)           steadyState;
+    d2dt2(rho,D_0)     steadyState;
+}
+
+gradSchemes
+{
+    // default            Gauss linear;
+    default            extendedLeastSquares 0.0;
+    // default            leastSquares;
+    // default            pointCellsLeastSquares;
+    // grad(pG)           Gauss linear;
+    // grad(yV)           Gauss linear;
+    // grad(omegaV)           Gauss linear;
+    // grad(T)           Gauss linear;
+    // grad(DD)            extendedLeastSquares 0.0;
+    grad(D)            extendedLeastSquares 0.0;
+    // grad(D)            leastSquares;
+    // grad(D)            pointCellsLeastSquares;
+    // grad(Mg)           Gauss linear;
+    // grad(omegaV)       Gauss linear;
+    // grad(T)            Gauss linear;
+}
+
+divSchemes
+{
+    default                             Gauss linear;
+    // default                             Gauss upwind CO2Flux;
+    // default                             none;
+    // div(((J*Finv)&((pG-p)*(1))))        Gauss linear;
+}
+
+laplacianSchemes
+{
+    default            Gauss linear limited corrected 0.3;
+    // default            relaxedNonOrthoGauss linear corrected 0.5;
+}
+
+snGradSchemes
+{
+    default             limited corrected 0.3;
+}
+
+interpolationSchemes
+{
+    default            linear;
+    // interpolate(impK) linear;
+    // default            upwind jLCorr;
+    // interpolate((jVE*(Cp*(T-TRef)))) linear;
+    // interpolate((Finv&jL)) SFCD jLCorr;
+    // interpolate(omegaV) upwind jLCorr;
+}
+fluxRequired
+{
+    default         no;
+    // p;
+}
+
+// ************************************************************************* //

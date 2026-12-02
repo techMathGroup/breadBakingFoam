@@ -530,17 +530,19 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
         p4 = 0.57
         # impGr = "14"
         impGr = "6"
+        impGr = "2"
         # impGr = "4"
         # impGr = "1"
         # impGr = "20"
         # impGr = "0.1"
         # invImpGr = "0.07"
         # invImpGr = "0.05"
-        invImpGr = "0.16666"
+        # invImpGr = "0.16666"
+        # invImpGr = "0.6667"
         # invImpGr = "0.14"
         # invImpGr = "0.333"
         # invImpGr = "0.25"
-        # invImpGr = "1"
+        invImpGr = "0.5"
         # impGr = "0.16666"
         # invImpGr = "6"
     else:
@@ -824,6 +826,586 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
     
     # walls = list()
     # fvMesh.addPatch("walls", "wall", walls)
+
+    ### WRITE ###
+    fvMesh.writeBMD("%s/system/" % baseCase.dir)
+
+
+    
+def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase):
+    if not obloukL == 0:
+        wAng = 5
+        # -- preparation of the blockMeshDictFile for geometry generation
+        yMax = dZ/math.atan(wAng/180*math.pi*0.5)                   # -- yMax from wedge angle
+        fvMesh = mesh()                                             # -- create mesh
+        nCZ = 1                                                     # -- wedge
+
+        posunBodu1 = -6e-3
+        posunBodu2 = -6e-3
+
+        deleni = 4
+        # p1 = 0.5
+        
+        # viceNaKraji = 5
+        # viceNaKraji2 = 2
+        
+        viceNaKraji = 1
+        viceNaKraji2 = 1
+        
+        r1 = rLoaf - obloukL 
+        h1 = hLoaf - obloukL
+        
+        bod1 = [h1-posunBodu1, r1 - posunBodu1]
+        
+        h2 = hLoaf - 2.3 * obloukL
+        
+        body = np.array([
+            [hLoaf / 2 - obloukL, 0],                                #0
+            [hLoaf / 2 - obloukL - posunBodu1-1.5e-3, r1 - posunBodu1],                               #1
+            [h2 / 2 - posunBodu2, r1 + obloukL / 2 - posunBodu2/deleni],                 #2
+            [hLoaf / 2 - obloukL, rLoaf],               #3
+            [hLoaf / 2 - obloukL / 2, 0],                  #4
+            [hLoaf / 2 - obloukL / 2 - posunBodu2/deleni, rLoaf - 1.5 * obloukL- posunBodu2+1e-2],   #5
+            # [hLoaf / 2 - obloukL / 2, rLoaf - obloukL /2], #6
+            [hLoaf / 2 - obloukL + math.sin(math.pi/4) * obloukL, rLoaf - obloukL  + math.sin(math.pi/4) * obloukL], #6
+            [hLoaf / 2, rLoaf - obloukL],                   #7
+            [hLoaf / 2, 0]                                  #8
+        ])
+        
+        bodyArc = np.array([
+            [hLoaf / 2 - obloukL + math.cos(3*math.pi/4) * obloukL, rLoaf - obloukL + math.sin(3*math.pi/4) * obloukL],
+            [hLoaf / 2 - obloukL + math.cos(math.pi/8) * obloukL, rLoaf - obloukL + math.sin(math.pi/8) * obloukL],
+            # [hLoaf / 2 - obloukL + math.cos(math.pi/8) * obloukL, rLoaf - obloukL + math.sin(math.pi/8)],
+            # [hLoaf / 2 - obloukL + math.sin(math.pi/4) * obloukL, rLoaf - obloukL + math.sin(math.pi/4)],
+        ])
+        body = np.append(body, body, axis=0)
+        body[9:,0] = -body[9:,0]
+        bodyArc = np.append(bodyArc, bodyArc, axis=0)
+        bodyArc[2:,0] = -bodyArc[2:,0]
+
+        gr1 = "1"
+        # gr1 = "0.75"
+        # gr2 = "2"
+        nCX = int(round(abs(body[0][0]-body[9][0])/dX))
+        nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        nCX0 = nCX*5
+        nCY1 = nCY
+        
+        nCY = int(round(2**0.5*abs(body[1][1]-body[2][1])/dY))
+        nCY2 = nCY * viceNaKraji2
+        
+        nCX = int(round(abs(body[6][0]-body[1][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        # nCY1 = nCY
+        nCX2 = nCX * viceNaKraji
+        
+        nCX = int(round(abs(body[0][0]-body[4][0])/dX))
+        nCX1 = nCX * viceNaKraji
+    
+        #### 1
+        # vertices
+        vertices = [
+            [body[9][0],  body[9][1], z0-body[9][1]/yMax*dZ],
+            [body[0][0],  body[0][1], z0-body[0][1]/yMax*dZ],
+            [body[1][0],  body[1][1], z0-body[1][1]/yMax*dZ],
+            [body[10][0], body[10][1],z0-body[10][1]/yMax*dZ],
+            [body[9][0],  body[9][1], z0+body[9][1]/yMax*dZ],
+            [body[0][0],  body[0][1], z0+body[0][1]/yMax*dZ],
+            [body[1][0],  body[1][1], z0+body[1][1]/yMax*dZ],
+            [body[10][0], body[10][1],z0+body[10][1]/yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(abs(body[0][0]-body[9][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        # nCX0 = nCX
+        # nCY1 = nCY
+        nCells = [nCX0, nCY1, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        
+        #### 2
+        # vertices
+        vertices = [
+            [body[10][0], body[10][1], z0-body[10][1] /yMax*dZ],
+            [body[1][0],  body[1][1],  z0-body[1][1]  /yMax*dZ],
+            [body[2][0],  body[2][1],  z0-body[2][1]   /yMax*dZ],
+            [body[11][0], body[11][1],z0 -body[11][1]   /yMax*dZ],
+            [body[10][0], body[10][1],z0 +body[10][1]  /yMax*dZ],
+            [body[1][0],  body[1][1] , z0+body[1][1]   /yMax*dZ],
+            [body[2][0],  body[2][1] , z0+body[2][1]   /yMax*dZ],
+            [body[11][0], body[11][1],z0 +body[11][1]  /yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+
+        nCells = [nCX0, nCY2, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        
+        #### 3
+        # vertices
+        vertices = [
+            [body[11][0], body[11][1], z0-body[11][1] /yMax*dZ],
+            [body[2][0],  body[2][1],  z0-body[2][1]  /yMax*dZ],
+            [body[3][0],  body[3][1],  z0-body[3][1]   /yMax*dZ],
+            [body[12][0], body[12][1],z0 -body[12][1]   /yMax*dZ],
+            [body[11][0], body[11][1],z0 +body[11][1]  /yMax*dZ],
+            [body[2][0],  body[2][1],  z0+body[2][1]   /yMax*dZ],
+            [body[3][0],  body[3][1],  z0+body[3][1]   /yMax*dZ],
+            [body[12][0], body[12][1],z0 +body[12][1]  /yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(abs(body[6][0]-body[1][0])/dX))
+        # # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        # # nCY1 = nCY
+        # nCX2 = nCX * viceNaKraji
+        nCells = [nCX0, nCX2, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+
+        #### 4
+        # vertices
+        vertices = [
+            [body[0][0], body[0][1], z0-body[0][1]/yMax*dZ],
+            [body[4][0], body[4][1], z0-body[4][1]/yMax*dZ],
+            [body[5][0], body[5][1], z0-body[5][1]/yMax*dZ],
+            [body[1][0], body[1][1], z0-body[1][1]/yMax*dZ],
+            [body[0][0], body[0][1], z0+body[0][1]/yMax*dZ],
+            [body[4][0], body[4][1], z0+body[4][1]/yMax*dZ],
+            [body[5][0], body[5][1], z0+body[5][1]/yMax*dZ],
+            [body[1][0], body[1][1], z0+body[1][1]/yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+
+        nCells = [nCX1, nCY1, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        
+        
+        #### 5
+        # vertices
+        vertices = [
+            [body[1][0], body[1][1], z0-body[1][1]/yMax*dZ],
+            [body[6][0], body[6][1], z0-body[6][1]/yMax*dZ],
+            [body[3][0], body[3][1], z0-body[3][1]/yMax*dZ],
+            [body[2][0], body[2][1], z0-body[2][1]/yMax*dZ],
+            [body[1][0], body[1][1], z0+body[1][1]/yMax*dZ],
+            [body[6][0], body[6][1], z0+body[6][1]/yMax*dZ],
+            [body[3][0], body[3][1], z0+body[3][1]/yMax*dZ],
+            [body[2][0], body[2][1], z0+body[2][1]/yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(2**0.5*abs(body[1][1]-body[5][1])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        # nCY1 = nCY
+        # nCX2 = nCX
+        nCells = [nCX2, nCY2, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        fvMesh.addEdge("arc", block5.retEXEZ0(), [(bodyArc[0][0], bodyArc[0][1], z0-bodyArc[0][1]/yMax*dZ)])
+        fvMesh.addEdge("arc", block5.retEXEZE(), [(bodyArc[0][0], bodyArc[0][1], z0+bodyArc[0][1]/yMax*dZ)])
+        
+        
+        #### 6
+        # vertices
+        vertices = [
+            [body[5][0], body[5][1], z0-body[5][1]/yMax*dZ],
+            [body[7][0], body[7][1], z0-body[7][1]/yMax*dZ],
+            [body[6][0], body[6][1], z0-body[6][1]/yMax*dZ],
+            [body[1][0], body[1][1], z0-body[1][1]/yMax*dZ],
+            [body[5][0], body[5][1], z0+body[5][1]/yMax*dZ],
+            [body[7][0], body[7][1], z0+body[7][1]/yMax*dZ],
+            [body[6][0], body[6][1], z0+body[6][1]/yMax*dZ],
+            [body[1][0], body[1][1], z0+body[1][1]/yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        nCX = int(round(abs(body[6][0]-body[1][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        # nCY1 = nCY
+        # nCX2 = nCX
+        nCells = [nCX2, nCX1, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        fvMesh.addEdge("arc", block6.retEXEZ0(), [(bodyArc[1][0], bodyArc[1][1], z0-bodyArc[1][1]/yMax*dZ)])
+        fvMesh.addEdge("arc", block6.retEXEZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
+        # fvMesh.addEdge("arc", block6.retEY0ZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
+        # fvMesh.addEdge("arc", block7.retEXEZE(), [(xE4, yE4, z0+yE4/yMax*dZ)])
+
+
+        
+        #### 7
+        # vertices
+        vertices = [
+            [body[4][0], body[4][1], z0-body[4][1]/yMax*dZ],
+            [body[8][0], body[8][1], z0-body[8][1]/yMax*dZ],
+            [body[7][0], body[7][1], z0-body[7][1]/yMax*dZ],
+            [body[5][0], body[5][1], z0-body[5][1]/yMax*dZ],
+            [body[4][0], body[4][1], z0+body[4][1]/yMax*dZ],
+            [body[8][0], body[8][1], z0+body[8][1]/yMax*dZ],
+            [body[7][0], body[7][1], z0+body[7][1]/yMax*dZ],
+            [body[5][0], body[5][1], z0+body[5][1]/yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(abs(body[4][0]-body[8][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        nCells = [nCX2, nCY1, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        
+        #### 8
+        # vertices
+        vertices = [
+            [body[13][0]  , body[13][1]   ,  z0-body[13][1]/yMax*dZ],
+            [body[9][0]   , body[9][1]    ,  z0-body[9][1] /yMax*dZ],
+            [body[10][0]  , body[10][1]   ,  z0-body[10][1]/yMax*dZ],
+            [body[14][0]  , body[14][1]   ,  z0-body[14][1]/yMax*dZ],
+            [body[13][0] ,  body[13][1]    , z0+body[13][1]/yMax*dZ],
+            [body[9][0]  ,  body[9][1]     , z0+body[9][1] /yMax*dZ],
+            [body[10][0] ,  body[10][1]    , z0+body[10][1]/yMax*dZ],
+            [body[14][0] ,  body[14][1]    , z0+body[14][1]/yMax*dZ],
+        ]
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(abs(body[4][0]-body[8][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        nCells = [nCX1, nCY1, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        
+        #### 9
+        # vertices
+        vertices = [
+            [body[14][0]   , body[14][1]   ,   z0-body[14][1]/yMax*dZ],
+            [body[10][0]   , body[10][1]   ,   z0-body[10][1]/yMax*dZ],
+            [body[15][0]   , body[15][1]   ,   z0-body[15][1]/yMax*dZ],
+            [body[16][0]   , body[16][1]   ,   z0-body[16][1]/yMax*dZ],
+            [body[14][0]   , body[14][1]   ,   z0+body[14][1]/yMax*dZ],
+            [body[10][0]   , body[10][1]   ,   z0+body[10][1]/yMax*dZ],
+            [body[15][0]   , body[15][1]   ,   z0+body[15][1]/yMax*dZ],
+            [body[16][0]   , body[16][1]   ,   z0+body[16][1]/yMax*dZ],
+        ]  
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(abs(body[4][0]-body[8][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        nCells = [nCX1, nCX2, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        fvMesh.addEdge("arc", block9.retEYEZ0(), [(bodyArc[3][0], bodyArc[3][1], z0-bodyArc[3][1]/yMax*dZ)])
+        fvMesh.addEdge("arc", block9.retEYEZE(), [(bodyArc[3][0], bodyArc[3][1], z0+bodyArc[3][1]/yMax*dZ)])
+    
+        #### 10
+        # vertices
+        vertices = [
+            [body[10][0]   , body[10][1]   ,   z0-body[10][1]/yMax*dZ],
+            [body[11][0]   , body[11][1]   ,   z0-body[11][1]/yMax*dZ],
+            [body[12][0]   , body[12][1]   ,   z0-body[12][1]/yMax*dZ],
+            [body[15][0]   , body[15][1]   ,   z0-body[15][1]/yMax*dZ],
+            [body[10][0]   , body[10][1]   ,   z0+body[10][1]/yMax*dZ],
+            [body[11][0]   , body[11][1]   ,   z0+body[11][1]/yMax*dZ],
+            [body[12][0]   , body[12][1]   ,   z0+body[12][1]/yMax*dZ],
+            [body[15][0]   , body[15][1]   ,   z0+body[15][1]/yMax*dZ],
+        ]  
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(abs(body[4][0]-body[8][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        nCells = [nCY2, nCX2, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        
+        fvMesh.addEdge("arc", block10.retEYEZ0(), [(bodyArc[2][0], bodyArc[2][1], z0-bodyArc[2][1]/yMax*dZ)])
+        fvMesh.addEdge("arc", block10.retEYEZE(), [(bodyArc[2][0], bodyArc[2][1], z0+bodyArc[2][1]/yMax*dZ)])
+        
+        #### 11
+        # vertices
+        vertices = [
+            [body[17][0]   , body[17][1]   ,   z0-body[17][1]/yMax*dZ],
+            [body[13][0]   , body[13][1]   ,   z0-body[13][1]/yMax*dZ],
+            [body[14][0]   , body[14][1]   ,   z0-body[14][1]/yMax*dZ],
+            [body[16][0]   , body[16][1]   ,   z0-body[16][1]/yMax*dZ],
+            [body[17][0]   , body[17][1]   ,   z0+body[17][1]/yMax*dZ],
+            [body[13][0]   , body[13][1]   ,   z0+body[13][1]/yMax*dZ],
+            [body[14][0]   , body[14][1]   ,   z0+body[14][1]/yMax*dZ],
+            [body[16][0]   , body[16][1]   ,   z0+body[16][1]/yMax*dZ],
+        ]  
+        # neighbouring blocks
+        neighbours = []
+        # number of cells
+        # nCX = int(round(abs(body[4][0]-body[8][0])/dX))
+        # nCY = int(round(abs(body[0][1]-body[1][1])/dY))
+        nCells = [nCX2, nCY1, nCZ]
+        # grading
+        grading = [grX, grY, grZ]
+        # create the block
+        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        
+        bottom = list()
+        bottom.append(block11.retFYZ0())
+        fvMesh.addPatch("bottom", "patch", bottom)
+        
+        sides = list()
+        sides.append(block9.retFXZE())
+        sides.append(block10.retFXZE())
+        sides.append(block3.retFXZE())
+        sides.append(block5.retFYZE())
+        sides.append(block6.retFYZE())
+        sides.append(block7.retFYZE())
+        fvMesh.addPatch("sides", "patch", sides)
+        
+        wedgeZ0 = list()
+        for block in fvMesh.blocks:
+            wedgeZ0.append(block.retFXY0())
+
+        fvMesh.addPatch("wedgeZ0", "wedge", wedgeZ0)
+        wedgeZE = list()
+        for block in fvMesh.blocks:
+            wedgeZE.append(block.retFXYE())
+
+        fvMesh.addPatch("wedgeZE", "wedge", wedgeZE)
+        
+        ### WRITE ###
+        fvMesh.writeBMD("%s/system/" % baseCase.dir)
+
+    else:
+        raise ValueError('Dough arc length cannot be 0.')
+
+        
+def prep2DMeshSphereOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase,
+                          coreFX=0.55, coreFY=0.45, splitAng=45, grWall="1", nPointsForEdge=40):
+    """
+    Four block O-grid mesh of an axi-symmetric (nearly) spherical dough wedge.
+
+    The call signature is the same as the one of prep2DMeshNic and
+    prep2DMeshZhang, so the function can be used as their drop-in replacement:
+
+        prep2DMeshSphereOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
+
+    Geometry
+    --------
+    The dough is the body of revolution of a half ellipse around the x axis
+    (x -- loaf axis, y -- radial coordinate, wedge of wAng degrees around x):
+
+        (x / aX)**2 + (y / aR)**2 = 1,   y >= 0,   aX = hLoaf/2,  aR = rLoaf
+
+    For hLoaf = 2 rLoaf the dough is an exact sphere of radius rLoaf. The free
+    surface then meets the axis perpendicularly, which is what keeps the mesh
+    below free of the thin sliver cells that the filleted outlines of
+    prep2DMeshNic and prep2DMeshZhang produce at both ends of the loaf
+    (obloukL is kept in the signature only for compatibility; the smooth
+    surface preserves the radius at the equator, the height and the end points
+    of the loaf -- the maximum deviation from the filleted outline is about
+    1 per cent of rLoaf for the standard parameters).
+
+    Blocks
+    ------
+    Four hexahedra, as sketched: one block sitting on the axis (the axis forms
+    one of its faces) and three blocks wrapping around it towards the free
+    surface. The free surface is split into three parts -- both ends of the
+    loaf and the equator region -- separated by straight lines running through
+    the corners of the central block:
+
+            --------------------------------------   y = cy
+            |  endL  |     mid      |   endR   |   walls -> "sides"
+            |        |--------------|          |
+            |        |     core     |          |   y = 0 -> axis (empty)
+            --------------------------------------
+
+    Parameters
+    ----------
+    coreFX      : half width of the central block as a fraction of aX
+    coreFY      : height of the central block as a fraction of aR
+    splitAng    : [deg] polar angle where the wall blocks meet the surface
+    grWall      : grading in the wall normal direction of the wall blocks
+                  (grWall < 1 shrinks the cells towards the crust, where the
+                  gradients of temperature and volume fractions are largest)
+    nPointsForEdge : number of points of the polyLines describing the surface
+    """
+    wAng = 5
+    # -- preparation of the blockMeshDictFile for geometry generation
+    yMax = dZ/math.atan(wAng/180*math.pi*0.5)                   # -- yMax from wedge angle
+    fvMesh = mesh()                                             # -- create mesh
+    nCZ = 1                                                     # -- wedge
+
+    # -- semi-axes of the ellipse giving the outline of the dough
+    aX = 0.5*hLoaf
+    aR = rLoaf
+    if aX <= 0 or aR <= 0:
+        raise ValueError('Loaf dimensions must be positive.')
+    if not 0 < coreFX < 1 or not 0 < coreFY < 1:
+        raise ValueError('coreFX and coreFY must lie in interval (0, 1).')
+    splitAng = min(max(float(splitAng), 5.0), 85.0)
+
+    cx = coreFX*aX                                              # -- half width of the central block
+    cy = coreFY*aR                                              # -- height of the central block
+
+    def surfPt(tDeg):
+        """ -- point on the free surface given by the polar angle tDeg """
+        t = math.radians(tDeg)
+        return [aX*math.cos(t), aR*math.sin(t)]
+
+    def arcPts(t0, t1):
+        """ -- points on the free surface between the angles t0 and t1 """
+        return [surfPt(t) for t in np.linspace(t0, t1, int(nPointsForEdge))]
+
+    def arcLen(t0, t1):
+        """ -- length of the free surface between the angles t0 and t1 """
+        pts = arcPts(t0, t1)
+        return sum(math.hypot(pts[i+1][0] - pts[i][0], pts[i+1][1] - pts[i][1])
+                   for i in range(len(pts) - 1))
+
+    def proj(p, side):
+        """ -- projection of a 2D point into the lower (side = -1) or upper wedge plane """
+        return [p[0], p[1], z0 + side*p[1]/yMax*dZ]
+
+    def addBlock2D(poly, nCells, grading):
+        """ -- extrusion of a 2D polygon (counter-clockwise) into a wedge block """
+        area2 = sum(poly[i][0]*poly[(i+1) % 4][1] - poly[(i+1) % 4][0]*poly[i][1]
+                    for i in range(4))
+        if area2 <= 0:
+            raise ValueError('Corners of the block are not ordered counter-clockwise: %s' % str(poly))
+        vertices = [proj(p, -1) for p in poly] + [proj(p, 1) for p in poly]
+        return fvMesh.addBlock(vertices, [], nCells, grading, name = "bread1")
+
+    def addWallEdge(blk, pts):
+        """ -- prescribes the free surface (edge between the 3rd and 4th vertex) in both wedge planes """
+        fvMesh.addEdge("polyLine", [blk.indices[2], blk.indices[3]], [proj(p, -1) for p in pts])
+        fvMesh.addEdge("polyLine", [blk.indices[6], blk.indices[7]], [proj(p,  1) for p in pts])
+
+    # -- corner points of the blocks
+    pAxR = surfPt(0.0)                                          # -- surface crossing the axis, right end
+    pAxL = surfPt(180.0)                                        # -- surface crossing the axis, left end
+    pSurR = surfPt(splitAng)                                    # -- end of the equator block, right
+    pSurL = surfPt(180 - splitAng)                              # -- end of the equator block, left
+    lAx = aX - cx                                               # -- length of the block face on the axis
+    lSplR = math.hypot(pSurR[0] - cx, pSurR[1] - cy)             # -- length of the right split line
+    lSplL = math.hypot(pSurL[0] + cx, pSurL[1] - cy)             # -- length of the left split line
+
+    # -- numbers of cells, coupled between the blocks so that every face shared
+    #    by two blocks is divided into the same number of faces:
+    #       central block  : [nTan, nCore]   equator block : [nTan, nWall]
+    #    both end blocks   : [nCore, nWall]
+    nTan  = int(round(0.5*(arcLen(splitAng, 180 - splitAng) + 2*cx)/dX))            # -- along the free surface
+    nCore = int(round(0.5*(cy + 0.5*(arcLen(0, splitAng) + arcLen(180 - splitAng, 180)))/dY))  # -- along the central block
+    nWall = int(round(0.5*((aR - cy) + 0.5*(lAx + 0.5*(lSplR + lSplL)))/dY))         # -- in the wall normal direction
+
+    #### 1 -- central block sitting on the axis
+    # vertices
+    poly = [
+        [-cx,  0],
+        [ cx,  0],
+        [ cx, cy],
+        [-cx, cy],
+    ]
+    # number of cells
+    nCells = [nTan, nCore, nCZ]
+    # grading
+    grading = [grX, grY, grZ]
+    # create the block
+    core = addBlock2D(poly, nCells, grading)
+
+    #### 2 -- block covering the equator of the dough
+    # vertices
+    poly = [
+        [-cx, cy],
+        [ cx, cy],
+        pSurR,
+        pSurL,
+    ]
+    # number of cells -- i along the surface, j towards the surface
+    nCells = [nTan, nWall, nCZ]
+    # grading
+    grading = [grX, grWall, grZ]
+    # create the block
+    mid = addBlock2D(poly, nCells, grading)
+    addWallEdge(mid, arcPts(splitAng, 180 - splitAng))
+
+    #### 3 -- block wrapping the right end of the dough
+    # vertices
+    poly = [
+        [ cx, cy],
+        [ cx,  0],
+        pAxR,
+        pSurR,
+    ]
+    # number of cells -- i along the central block, j towards the surface
+    nCells = [nCore, nWall, nCZ]
+    # grading
+    grading = [grX, grWall, grZ]
+    # create the block
+    endR = addBlock2D(poly, nCells, grading)
+    addWallEdge(endR, arcPts(0.0, splitAng))
+
+    #### 4 -- block wrapping the left end of the dough
+    # vertices
+    poly = [
+        [-cx,  0],
+        [-cx, cy],
+        pSurL,
+        pAxL,
+    ]
+    # number of cells -- i along the central block, j towards the surface
+    nCells = [nCore, nWall, nCZ]
+    # grading
+    grading = [grX, grWall, grZ]
+    # create the block
+    endL = addBlock2D(poly, nCells, grading)
+    addWallEdge(endL, arcPts(180 - splitAng, 180.0))
+
+    #### PATCHES
+    # -- free surface of the dough
+    sides = list()
+    sides.append(mid.retFXZE())
+    sides.append(endR.retFXZE())
+    sides.append(endL.retFXZE())
+    fvMesh.addPatch("sides", "patch", sides)
+
+    # -- wedge planes
+    wedgeZ0 = list()
+    for block in fvMesh.blocks:
+        wedgeZ0.append(block.retFXY0())
+    fvMesh.addPatch("wedgeZ0", "wedge", wedgeZ0)
+
+    wedgeZE = list()
+    for block in fvMesh.blocks:
+        wedgeZE.append(block.retFXYE())
+    fvMesh.addPatch("wedgeZE", "wedge", wedgeZE)
 
     ### WRITE ###
     fvMesh.writeBMD("%s/system/" % baseCase.dir)
