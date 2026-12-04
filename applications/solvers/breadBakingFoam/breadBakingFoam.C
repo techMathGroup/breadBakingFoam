@@ -139,12 +139,35 @@ int main(int argc, char *argv[])
 
                 // -- fermentation source (kg/m3/s)
                 mCO2 = R0*Foam::exp(-Foam::pow((T - Tm) / deltaT, 2));
+
+                if (zhang == 1)
+                {
+                    mCO2 = dimensionedScalar("R0", dimMass / dimVolume / dimTime, 0.347e-4) * T / T;
+                    forAll(mCO2, cellI)
+                    {
+                        if (T[cellI] > (50 + 273))
+                        {
+                            mCO2[cellI] = 0;
+                        }
+                        else if (T[cellI] < (40 + 273))
+                        {
+                            continue;
+                        }
+                        else
+                        {
+                            mCO2[cellI] = mCO2[cellI] * ((-1.0 / 10.0) * (T[cellI] - 273) + 5);
+                        }
+                    }
+                }
                 // mCO2 = R0*alphaD0*(rhoSScalar/dummyRho*(1 + moisture))*Foam::exp(-Foam::pow((T - Tm) / deltaT, 2));
                 mCO2.correctBoundaryConditions();
                 
                 // -- calculation of pre-coefficients for flux calculations
                 jGTilda = - rhoG * gasDarcyMobility * Finv.T();
                 jGTilda.correctBoundaryConditions();
+
+                jGSurf = - linearInterpolate(rhoG * gasDarcyMobility * Finv.T() & fvc::grad(pG)) & physics->mesh().Sf() / mag(physics->mesh().Sf());
+                jCO2Surf = - linearInterpolate((rhoG * omegaC * gasDarcyMobility * Finv.T() & fvc::grad(pG)) + (rhoG * DEffcM * Finv.T() & fvc::grad(omegaC))) & physics->mesh().Sf() / mag(physics->mesh().Sf());
 
                 jDVTilda = - rhoG * DEffvM * Finv.T();
                 jDVTilda.correctBoundaryConditions();
@@ -166,8 +189,8 @@ int main(int argc, char *argv[])
 
                 // jCO2Sf = physics->mesh().Sf() & fvc::interpolate(jCE);
 
-                if (i % 2 == 0)
-                {
+                // if (i % 2 == 0)
+                // {
                     // -- overall gas-phase balance
                     #include "concEqG.H"
                         
@@ -187,30 +210,30 @@ int main(int argc, char *argv[])
                     omegaAir = 1.0 - omegaV - omegaC;
                     omegaAir.correctBoundaryConditions();
 
-                }
+                // }
 
-                else
-                {
+                // else
+                // {
 
                     // -- species equations
-                    #include "concEqV.H"
-                    #include "concEqC.H"
+                    // #include "concEqV.H"
+                    // #include "concEqC.H"
 
                     
-                    // -- last species
-                    omegaAir = 1.0 - omegaV - omegaC;
-                    omegaAir.correctBoundaryConditions();
+                    // // -- last species
+                    // omegaAir = 1.0 - omegaV - omegaC;
+                    // omegaAir.correctBoundaryConditions();
 
                     
-                    // -- overall gas-phase balance
-                    #include "concEqG.H"
+                    // // -- overall gas-phase balance
+                    // #include "concEqG.H"
                         
-                    #include "EEqn.H"
+                    // #include "EEqn.H"
 
-                    // -- gas density calculation
-                    rhoG = Mg / univR / T * pG;
-                    rhoG.correctBoundaryConditions();
-                }
+                    // // -- gas density calculation
+                    // rhoG = Mg / univR / T * pG;
+                    // rhoG.correctBoundaryConditions();
+                // }
 
                 #include "crustEq.H"
 

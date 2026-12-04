@@ -40,7 +40,8 @@ forAll(aw.boundaryField(), patchI)
 
 // -- regime transition function
 // alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen * 0.125)) / 3.1415 + 0.5;
-alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen * 0.125)) / 3.1415 + 0.5;
+// alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen * 0.125)) / Foam::constant::mathematical::pi + 0.5;
+alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen)) / Foam::constant::mathematical::pi + 0.5;
 
 
 // -- boundary conditions are opened

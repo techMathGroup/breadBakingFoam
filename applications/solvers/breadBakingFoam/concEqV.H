@@ -5,10 +5,14 @@ fvScalarMatrix omegaVEq
     alphaG / univR / T * pG * fvm::ddt(Mg, J, omegaV)
     + fvm::Sp(J * Mg / univR * ((1 / T) * fvc::ddt(alphaG, pG) + alphaG * pG * (- Foam::pow(T, - 2)) * fvc::ddt(T)), omegaV)
 
+    // alphaG / univR / T * pG  * fvm::ddt(Mg,  omegaV)
+    // + fvm::Sp(Mg / univR * ((1 / T) * fvc::ddt(alphaG, pG) + alphaG * pG * (- Foam::pow(T, - 2)) * fvc::ddt(T)), omegaV)
+
     == 
 
     // -- Darcy diffusion
     - fvc::laplacian(J * Finv & jGTilda * omegaV, pG)
+    //  fvc::laplacian(rhoG * gasDarcyMobility * omegaV, pG)
 
     // -- diffusion
     - fvm::laplacian(J * Finv & jDVTilda, omegaV)

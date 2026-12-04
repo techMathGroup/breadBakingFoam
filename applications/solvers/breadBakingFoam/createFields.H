@@ -730,6 +730,32 @@ surfaceScalarField jLSurf
     - linearInterpolate(Finv & (dKoeffLucas * ((Finv.T() & fvc::grad(pV))))) & physics->mesh().Sf()
 );
 
+surfaceScalarField jGSurf
+(
+    IOobject
+    (
+        "jGSurf",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::READ_IF_PRESENT,
+        writeOption2
+    ),
+    - linearInterpolate(rhoG * gasDarcyMobility * Finv.T() & fvc::grad(pG)) & physics->mesh().Sf() / mag(physics->mesh().Sf())
+);
+
+surfaceScalarField jCO2Surf
+(
+    IOobject
+    (
+        "jCO2Surf",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    - linearInterpolate((rhoG * omegaC * gasDarcyMobility * Finv.T() & fvc::grad(pG)) + (rhoG * DEffcM * Finv.T() & fvc::grad(omegaC))) & physics->mesh().Sf() / mag(physics->mesh().Sf())
+);
+
 volScalarField pCSat
 (
     IOobject
