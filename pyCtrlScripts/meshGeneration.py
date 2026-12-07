@@ -1208,7 +1208,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
 
         
 def prep2DMeshSphereOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase,
-                          coreFX=0.55, coreFY=0.45, splitAng=45, grWall="1", nPointsForEdge=40):
+                          coreFX=0.55, coreFY=0.45, splitAng=45, grWall="0.25", nPointsForEdge=40):
     """
     Four block O-grid mesh of an axi-symmetric (nearly) spherical dough wedge.
 
@@ -1401,11 +1401,237 @@ def prep2DMeshSphereOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX
     for block in fvMesh.blocks:
         wedgeZ0.append(block.retFXY0())
     fvMesh.addPatch("wedgeZ0", "wedge", wedgeZ0)
+    # fvMesh.addPatch("wedgeZ0", "empty", wedgeZ0)
 
     wedgeZE = list()
     for block in fvMesh.blocks:
         wedgeZE.append(block.retFXYE())
     fvMesh.addPatch("wedgeZE", "wedge", wedgeZE)
+    # fvMesh.addPatch("wedgeZE", "empty", wedgeZE)
+
+    ### WRITE ###
+    fvMesh.writeBMD("%s/system/" % baseCase.dir)
+
+
+def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase,
+                            coreFX=0.55, coreFY=0.45, splitAng=45, grWall="0.2", nPointsForEdge=40,
+                            aspect=1.0, dz=None):
+    """
+    Four block O-grid plane mesh of a cylindrical dough (cross-section of an
+    infinitely long cylinder).
+
+    The call signature is the same as the one of prep2DMeshSphereOGrid, so the
+    function can be used as its drop-in replacement:
+
+        prep2DMeshCylinderOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
+
+    Geometry
+    --------
+    In contrast to prep2DMeshSphereOGrid, no wedge is generated -- the mesh is a
+    plane mesh, one cell thick in z, covering the upper half of a circle of
+    radius rLoaf (an ellipse of semi-axes aX and aR for aspect different from
+    one),
+
+        (x / aX)**2 + (y / aR)**2 <= 1,   y >= 0,   aR = rLoaf,  aX = aspect*aR,
+
+    which is the cross-section of an infinitely long cylinder with its axis
+    perpendicular to the x-y plane. The line y = 0 here takes the role of the
+    axis of the wedge: it is the axis of symmetry of the cylinder and is meshed
+    as a symmetryPatch, so that the same half of the dough is meshed as in the
+    wedge case and the results can be compared one to one. Since the circle
+    meets the line y = 0 perpendicularly, the mesh is again free of the thin
+    sliver cells of the filleted outlines (obloukL and hLoaf are kept in the
+    signature only for compatibility, the radius of the cylinder is rLoaf).
+
+    Blocks
+    ------
+    Four hexahedra, the same splitting as in prep2DMeshSphereOGrid -- one block
+    sitting on the line of symmetry and three blocks wrapping around it towards
+    the free surface:
+
+            --------------------------------------   y = cy
+            |  endL  |     mid      |   endR   |   walls -> "sides"
+            |        |--------------|          |
+            |        |     core     |          |   y = 0 -> axis of symmetry
+            --------------------------------------
+
+    Patches
+    -------
+    sides      -- the free surface of the dough (the circumference),
+    symmetryP  -- the line of symmetry y = 0 (type symmetry),
+    wedgeZ0    -- the plane of the mesh closer to z0, type empty,
+    wedgeZE    -- the plane of the mesh further from z0, type empty,
+    where the names of the empty planes are kept from the wedge cases because
+    the base case dictionaries (0.org/*) already expect them.
+
+    Parameters
+    ----------
+    coreFX      : half width of the central block as a fraction of aX
+    coreFY      : height of the central block as a fraction of aR
+    splitAng    : [deg] polar angle where the wall blocks meet the surface
+    grWall      : grading in the wall normal direction of the wall blocks
+                  (grWall < 1 shrinks the cells towards the crust, where the
+                  gradients of temperature and volume fractions are largest)
+    nPointsForEdge : number of points of the polyLines describing the surface
+    aspect      : ratio aX/aR of the semi-axes of the cross-section
+    dz          : [m] thickness of the plane mesh, one cell, dZ by default
+    """
+    fvMesh = mesh()                                             # -- create mesh
+    nCZ = 1                                                     # -- plane mesh
+
+    if dz is None:
+        dz = dZ                                                 # -- thickness of the plane mesh
+
+    # -- semi-axes of the ellipse giving the outline of the dough
+    aR = rLoaf                                                  # -- radius of the cylinder
+    aX = aspect*aR                                              # -- half width of the cylinder
+    if aX <= 0 or aR <= 0:
+        raise ValueError('Cylinder dimensions must be positive.')
+    if not 0 < coreFX < 1 or not 0 < coreFY < 1:
+        raise ValueError('coreFX and coreFY must lie in interval (0, 1).')
+    splitAng = min(max(float(splitAng), 5.0), 85.0)
+
+    cx = coreFX*aX                                              # -- half width of the central block
+    cy = coreFY*aR                                              # -- height of the central block
+
+    def surfPt(tDeg):
+        """ -- point on the free surface given by the polar angle tDeg """
+        t = math.radians(tDeg)
+        return [aX*math.cos(t), aR*math.sin(t)]
+
+    def arcPts(t0, t1):
+        """ -- points on the free surface between the angles t0 and t1 """
+        return [surfPt(t) for t in np.linspace(t0, t1, int(nPointsForEdge))]
+
+    def arcLen(t0, t1):
+        """ -- length of the free surface between the angles t0 and t1 """
+        pts = arcPts(t0, t1)
+        return sum(math.hypot(pts[i+1][0] - pts[i][0], pts[i+1][1] - pts[i][1])
+                   for i in range(len(pts) - 1))
+
+    def proj(p, side):
+        """ -- extrusion of a 2D point into the plane closer (side = -1) or further (side = 1) from z0 """
+        return [p[0], p[1], z0 + side*0.5*dz]
+
+    def addBlock2D(poly, nCells, grading):
+        """ -- extrusion of a 2D polygon (counter-clockwise) into a block of the plane mesh """
+        area2 = sum(poly[i][0]*poly[(i+1) % 4][1] - poly[(i+1) % 4][0]*poly[i][1]
+                    for i in range(4))
+        if area2 <= 0:
+            raise ValueError('Corners of the block are not ordered counter-clockwise: %s' % str(poly))
+        vertices = [proj(p, -1) for p in poly] + [proj(p, 1) for p in poly]
+        return fvMesh.addBlock(vertices, [], nCells, grading, name = "bread1")
+
+    def addWallEdge(blk, pts):
+        """ -- prescribes the free surface (edge between the 3rd and 4th vertex) in both planes """
+        fvMesh.addEdge("polyLine", [blk.indices[2], blk.indices[3]], [proj(p, -1) for p in pts])
+        fvMesh.addEdge("polyLine", [blk.indices[6], blk.indices[7]], [proj(p,  1) for p in pts])
+
+    # -- corner points of the blocks
+    pAxR = surfPt(0.0)                                          # -- surface crossing the line of symmetry, right end
+    pAxL = surfPt(180.0)                                        # -- surface crossing the line of symmetry, left end
+    pSurR = surfPt(splitAng)                                    # -- end of the mid block, right
+    pSurL = surfPt(180 - splitAng)                              # -- end of the mid block, left
+    lAx = aX - cx                                               # -- length of the block face on the line of symmetry
+    lSplR = math.hypot(pSurR[0] - cx, pSurR[1] - cy)             # -- length of the right split line
+    lSplL = math.hypot(pSurL[0] + cx, pSurL[1] - cy)             # -- length of the left split line
+
+    # -- numbers of cells, coupled between the blocks so that every face shared
+    #    by two blocks is divided into the same number of faces:
+    #       central block  : [nTan, nCore]   mid block : [nTan, nWall]
+    #    both end blocks   : [nCore, nWall]
+    nTan  = int(round(0.5*(arcLen(splitAng, 180 - splitAng) + 2*cx)/dX))           # -- along the free surface
+    nCore = int(round(0.5*(cy + 0.5*(arcLen(0, splitAng) + arcLen(180 - splitAng, 180)))/dY))  # -- along the central block
+    nWall = int(round(0.5*((aR - cy) + 0.5*(lAx + 0.5*(lSplR + lSplL)))/dY))        # -- in the wall normal direction
+
+    #### 1 -- central block sitting on the line of symmetry
+    # vertices
+    poly = [
+        [-cx,  0],
+        [ cx,  0],
+        [ cx, cy],
+        [-cx, cy],
+    ]
+    # number of cells
+    nCells = [nTan, nCore, nCZ]
+    # grading
+    grading = [grX, grY, grZ]
+    # create the block
+    core = addBlock2D(poly, nCells, grading)
+
+    #### 2 -- block covering the top of the dough
+    # vertices
+    poly = [
+        [-cx, cy],
+        [ cx, cy],
+        pSurR,
+        pSurL,
+    ]
+    # number of cells -- i along the surface, j towards the surface
+    nCells = [nTan, nWall, nCZ]
+    # grading
+    grading = [grX, grWall, grZ]
+    # create the block
+    mid = addBlock2D(poly, nCells, grading)
+    addWallEdge(mid, arcPts(splitAng, 180 - splitAng))
+
+    #### 3 -- block wrapping the right end of the dough
+    # vertices
+    poly = [
+        [ cx, cy],
+        [ cx,  0],
+        pAxR,
+        pSurR,
+    ]
+    # number of cells -- i along the central block, j towards the surface
+    nCells = [nCore, nWall, nCZ]
+    # grading
+    grading = [grX, grWall, grZ]
+    # create the block
+    endR = addBlock2D(poly, nCells, grading)
+    addWallEdge(endR, arcPts(0.0, splitAng))
+
+    #### 4 -- block wrapping the left end of the dough
+    # vertices
+    poly = [
+        [-cx,  0],
+        [-cx, cy],
+        pSurL,
+        pAxL,
+    ]
+    # number of cells -- i along the central block, j towards the surface
+    nCells = [nCore, nWall, nCZ]
+    # grading
+    grading = [grX, grWall, grZ]
+    # create the block
+    endL = addBlock2D(poly, nCells, grading)
+    addWallEdge(endL, arcPts(180 - splitAng, 180.0))
+
+    #### PATCHES
+    # -- free surface of the dough
+    sides = list()
+    sides.append(mid.retFXZE())
+    sides.append(endR.retFXZE())
+    sides.append(endL.retFXZE())
+    fvMesh.addPatch("sides", "patch", sides)
+
+    # -- axis of symmetry of the cylinder, in the role of the axis of the wedge
+    symmetry = list()
+    symmetry.append(core.retFXZ0())
+    symmetry.append(endR.retFYZE())
+    symmetry.append(endL.retFYZ0())
+    fvMesh.addPatch("symmetryP", "symmetry", symmetry)
+
+    # -- planes of the plane mesh
+    wedgeZ0 = list()
+    for block in fvMesh.blocks:
+        wedgeZ0.append(block.retFXY0())
+    fvMesh.addPatch("wedgeZ0", "empty", wedgeZ0)
+
+    wedgeZE = list()
+    for block in fvMesh.blocks:
+        wedgeZE.append(block.retFXYE())
+    fvMesh.addPatch("wedgeZE", "empty", wedgeZE)
 
     ### WRITE ###
     fvMesh.writeBMD("%s/system/" % baseCase.dir)

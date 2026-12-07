@@ -266,31 +266,57 @@ void Foam::breadOmegaVMixedFvPatchScalarField::evaluate(const Pstream::commsType
 
             const volScalarField& perm = this->db().objectRegistry::lookupObject<volScalarField>("gasDarcyMobility");
             const volScalarField& rhoG = this->db().objectRegistry::lookupObject<volScalarField>("rhoG");
-            const volScalarField& omegaV = this->db().objectRegistry::lookupObject<volScalarField>("omegaV");
+            // const volScalarField& omegaV = this->db().objectRegistry::lookupObject<volScalarField>("omegaV");
+            const volScalarField& pG = this->db().objectRegistry::lookupObject<volScalarField>("pG");
+            const volVectorField jC = this->db().objectRegistry::lookupObject<volVectorField>("jC");
 
             scalarField rhoGBound = rhoG.boundaryField()[this->patch().index()];
             scalarField permBound = perm.boundaryField()[this->patch().index()];
             scalarField DEffBound = DEff.boundaryField()[this->patch().index()];
-            scalarField omegaVBound = omegaV.boundaryField()[this->patch().index()];
+            // scalarField omegaVBound = omegaV.boundaryField()[this->patch().index()];
+            const scalarField& omegaVBound = *this;
+            scalarField pGBound = pG.boundaryField()[this->patch().index()];
+            scalarField pGCell = pG.boundaryField()[this->patch().index()].patchInternalField();
+            vectorField jCBound = jC.boundaryField()[patch().index()];
+
+            const fvMesh& mesh = patch().boundaryMesh().mesh();
+            const surfaceVectorField& Sf = mesh.Sf();
+            vectorField SfBound = Sf.boundaryField()[this->patch().index()];
                     
             scalarField K1Bound = rhoGBound * permBound * this->patch().deltaCoeffs();
             scalarField K2Bound = rhoGBound * DEffBound * this->patch().deltaCoeffs();
-            scalarField denominator = K2Bound + kM_ * rhoGBound ;
+            scalarField jCTok = jCBound & SfBound / mag(SfBound);
+
+
+            // Info << "max DEffBound" << max(DEffBound)<<endl;
+            // Info << "max DEffBound" << max(DEffBound)<<endl;
+            // scalarField denominator = K2Bound + kM_ * rhoGBound ;
+            // scalarField denominator = K2Bound + kM_ * rhoGBound + K1Bound * (pGBound - pGCell);
+            scalarField denominator = K2Bound + kM_ * rhoGBound;
 
             scalarField f = 1.0 - K2Bound / denominator;
-            scalarField a = (kM_ * rhoGBound * omegaVInfTable_(t)) / denominator;
+            // scalarField a = (kM_ * rhoGBound * omegaVInfTable_(t)) / denominator;
+            scalarField a = (kM_ * omegaVInfTable_(t) + jCTok) / denominator;
+
+            // Info << "max K2Bound" << max(mag(K2Bound))<<endl;
+            // Info << "max kM_ * rhoGBound" << max(mag(kM_ * rhoGBound))<<endl;
+            // // Info << "max kM_ * rhoGBound" << max((kM_ * rhoGBound))<<endl;
+            // Info << "max kM_ * omegaVInfTable_(t)" << ((kM_ * omegaVInfTable_(t)))<<endl;
+            // Info << "min f " << min((f)) << "max f" << max((f))<<endl;
+            // Info << "min a/f " << min((a/f)) << "max a/f " << max((a/f))<<endl;
+            // Info << "max a/f " << max((a/f))<<endl;
 
             forAll(omegaVBound, faceI)
             {
-                if (omegaVBound[faceI] < SMALL)
+                if (a[faceI] / f[faceI] < SMALL)
                 {
                     this->valueFraction()[faceI] = 0;
                     this->refGrad()[faceI] = 0;
                 }
                 else
                 {
-                    this->valueFraction()[faceI] = f[faceI];
-                    this->refValue()[faceI] = a[faceI] / f[faceI];
+                    this->valueFraction() = f;
+                    this->refValue() = a / f;
                 }
             }
         }
