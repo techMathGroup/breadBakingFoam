@@ -15,6 +15,42 @@ volScalarField moistureSafe
     "calculated"
 );
 
+// -- prefactor of the evaporation source, so that evRate = kEvap*(awPSat - pV)
+//     [kg/m3/s/Pa]. Recomputed at the top of every inner iteration in
+//     compEvRate.H, hence NO_READ: reading a stale value from a restart time
+//     directory would silently corrupt the source linearisation below.
+volScalarField kEvap
+(
+    IOobject
+    (
+        "kEvap",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::NO_READ,
+        writeOption2
+    ),
+    physics->mesh(),
+    dimensionedScalar("kEvap0", dimMass/dimVolume/dimTime/dimPressure, 0),
+    "calculated"
+);
+
+// -- derivative of the evaporation rate w.r.t. the moisture content,
+//     dEvRateDm = kEvap*d(aw*pSat)/d(moisture) >= 0   [kg/m3/s]
+volScalarField dEvRateDm
+(
+    IOobject
+    (
+        "dEvRateDm",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::NO_READ,
+        writeOption2
+    ),
+    physics->mesh(),
+    dimensionedScalar("dEvRateDm0", dimMass/dimVolume/dimTime, 0),
+    "calculated"
+);
+
 volScalarField lambdaEff
 (
     IOobject

@@ -18,6 +18,23 @@ fvScalarMatrix pGEq
     + J * (kCO2VSF * (1e5 / kH / molMC.value() * dummyP) * XCO2InL)
     - fvm::Sp(J * kCO2VSF * yC, pG)
 
+    // + fvm::div(fvc::interpolate(physics->U() * Mg / T) & physics->mesh().Sf() / univR, pG)
+
+    // + J * mCO2Dis
+
+    // + fvc::laplacian(3 * J * omegaV * (Finv & (jDVTilda)), omegaV)   // self: exact, positive
+    // + fvc::laplacian(3 * J * omegaC * (Finv & (jDCTilda)), omegaC)   // self: exact, positive
+    // + fvc::laplacian(3 * J * omegaAir * (Finv & (jDATilda)), omegaAir)   // self: exact, positive
+
+    
+    // + fvc::laplacian(J * omegaC * (Finv & jDVTilda), omegaV)
+    // + fvc::laplacian(J * omegaC * (Finv & jDCTilda), omegaC)
+    // + fvc::laplacian(J * omegaC * (Finv & jDATilda), omegaAir)
+
+    - fvc::laplacian(J * Finv & jDVTilda * omegaV / Mg, Mg)
+    - fvc::laplacian(J * Finv & jDCTilda * omegaC / Mg, Mg)
+    - fvc::laplacian(J * Finv & jDATilda * omegaAir / Mg, Mg)
+
     // -- CO2 generation by fermentation 
     + J * mCO2
 

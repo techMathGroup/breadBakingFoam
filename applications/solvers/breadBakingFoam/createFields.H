@@ -59,6 +59,7 @@ volScalarField Mg
         writeOption2
     ),
     1.0 / (omegaV / molMV + omegaC / molMC + omegaAir / molMAir),
+    // molMC * T / T,
     "calculated"
 );
 Mg.correctBoundaryConditions();
@@ -274,7 +275,8 @@ volScalarField alpha
         writeOption2
     ),
     Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen * 0.125)) / 3.1415 + 0.5,
-    "calculated"
+    // "calculated"
+    "zeroGradient"
 );
 alpha.correctBoundaryConditions();
 
@@ -770,6 +772,20 @@ volScalarField pCSat
     "calculated"
 );
 
+volScalarField porosity
+(
+    IOobject
+    (
+        "porosity",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::READ_IF_PRESENT,
+        writeOption2
+    ),
+    alphaG + (alphaD0 * rhoSScalar * moisture) / (rhoL),
+    "calculated"
+);
+
 // surfaceScalarField jLSurf = - linearInterpolate(Finv & (dKoeffLucas * ((Finv.T() & fvc::grad(pV))))) & physics->mesh().Sf();
 
 volScalarField liquidOutFlux
@@ -785,6 +801,14 @@ volScalarField liquidOutFlux
     fvc::div(jLSurf),
     "calculated"
 );
+
+dimensionedScalar KH0("KH0", dimensionSet(0, 0, 0, 0, 0, 0, 0), 0.035);
+volScalarField kH = KH0 * Foam::exp(2400.0 * (1.0 / (T / dummyT) - 1.0 / 298.15));
+dimensionedScalar kCO2("kCO2", dimensionSet(0, -2, 1, 0, 0, 0, 0), 0.015);
+volScalarField kCO2VSF = kCO2 * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
+mCO2Dis = kCO2VSF * (1e5 * XCO2InL / kH / molMC.value() * dummyP - yC * pG);
+pCSat = 1e5 * XCO2InL / kH / molMC.value() * dummyP;
+
 
 // surfaceScalarField jLCorrIntoLiquid = 0*jLCorr;
 

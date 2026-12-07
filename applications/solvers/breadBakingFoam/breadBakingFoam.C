@@ -77,6 +77,7 @@ int main(int argc, char *argv[])
 
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
+        int iter = 0;
         pG.storePrevIter();
         J.storePrevIter();
         omegaV.storePrevIter();
@@ -86,11 +87,70 @@ int main(int argc, char *argv[])
         jDVTilda.storePrevIter();
         jDCTilda.storePrevIter();
         jDATilda.storePrevIter();
-        int iter = 0;
 
         while (pimple.loop())
         {
             iter++;
+            // if (iter % 5 == 0)
+            // {
+                // -- molar fractions
+                yV = omegaV / molMV * Mg;
+                yV.correctBoundaryConditions();
+                yC = omegaC / molMC * Mg;
+                yC.correctBoundaryConditions();
+                yA = omegaAir / molMAir * Mg;
+                yA.correctBoundaryConditions();
+                // -- evaporation source calculation 
+                #include "compEvRate.H"
+
+                // -- update of the effective diffusivity, heat conductivity and permeability
+                #include "compEffProps.H"
+
+                // -- fermentation source (kg/m3/s)
+                mCO2 = R0*Foam::exp(-Foam::pow((T - Tm) / deltaT, 2));
+                if (zhang == 1)
+                {
+                    mCO2 = dimensionedScalar("R0", dimMass / dimVolume / dimTime, 0.347e-4) * T / T;
+                    forAll(mCO2, cellI)
+                    {
+                        if (T[cellI] > (50 + 273))
+                        {
+                            mCO2[cellI] = 0;
+                        }
+                        else if (T[cellI] < (40 + 273))
+                        {
+                            continue;
+                        }
+                        else
+                        {
+                            mCO2[cellI] = mCO2[cellI] * ((-1.0 / 10.0) * (T[cellI] - 273) + 5);
+                        }
+                    }
+                }
+                mCO2.correctBoundaryConditions();
+
+                // -- calculation of pre-coefficients for flux calculations
+                jGTilda = - rhoG * gasDarcyMobility * Finv.T();
+                jGTilda.correctBoundaryConditions();
+
+                jGSurf = - linearInterpolate(rhoG * gasDarcyMobility * Finv.T() & fvc::grad(pG)) & physics->mesh().Sf() / mag(physics->mesh().Sf());
+                jCO2Surf = - linearInterpolate((rhoG * omegaC * gasDarcyMobility * Finv.T() & fvc::grad(pG)) + (rhoG * DEffcM * Finv.T() & fvc::grad(omegaC))) & physics->mesh().Sf() / mag(physics->mesh().Sf());
+
+                jDVTilda = - rhoG * DEffvM * Finv.T();
+                jDVTilda.correctBoundaryConditions();
+                jDCTilda = - rhoG * DEffcM * Finv.T();
+                jDCTilda.correctBoundaryConditions();
+                jDATilda = - rhoG * DEffaM * Finv.T();
+                jDATilda.correctBoundaryConditions();
+
+                porosity = alphaG + (alphaD0 * rhoSScalar * moisture) / (rhoL);
+                porosity.correctBoundaryConditions();
+            // }
+
+
+
+
+
             if (withDeformation == 1)
             {
                 // -- deformation laws --> solids4foam with custom visco-elastic model
@@ -117,125 +177,117 @@ int main(int argc, char *argv[])
             alphaG.correctBoundaryConditions();
 
             int nIter = 1;
-            if (pimple.finalIter())
-            {
-                nIter = nItersAfter;
-            }
+            // if (pimple.finalIter())
+            // // if ((iter == pimple.nCorrPIMPLE() - 1))
+            // {
+            //     // nIter = nItersAfter;
+            //     // nIter = nItersAfter;
+            // }
 
             for (int i = 0; i < nIter; ++i)
             {
 
-                // -- evaporation source calculation 
-                #include "compEvRate.H"
+                #include "concEqC.H"
+                #include "concEqV.H"
+                omegaAir = 1.0 - omegaV - omegaC;    
+                omegaAir.correctBoundaryConditions();
 
-                // -- update of the effective diffusivity, heat conductivity and permeability
-                #include "compEffProps.H"
-                
+                #include "concEqG.H"
+
+                // // -- evaporation source calculation 
+                // #include "compEvRate.H"
+
+                // // -- update of the effective diffusivity, heat conductivity and permeability
+                // #include "compEffProps.H"
+
                 // -- liquid water conservation
                 #include "phiLEq.H"
 
                 // -- dissolved CO2 conservation
                 #include "disCO2Eqn.H"
 
-                // -- fermentation source (kg/m3/s)
-                mCO2 = R0*Foam::exp(-Foam::pow((T - Tm) / deltaT, 2));
 
-                if (zhang == 1)
-                {
-                    mCO2 = dimensionedScalar("R0", dimMass / dimVolume / dimTime, 0.347e-4) * T / T;
-                    forAll(mCO2, cellI)
-                    {
-                        if (T[cellI] > (50 + 273))
-                        {
-                            mCO2[cellI] = 0;
-                        }
-                        else if (T[cellI] < (40 + 273))
-                        {
-                            continue;
-                        }
-                        else
-                        {
-                            mCO2[cellI] = mCO2[cellI] * ((-1.0 / 10.0) * (T[cellI] - 273) + 5);
-                        }
-                    }
-                }
                 // mCO2 = R0*alphaD0*(rhoSScalar/dummyRho*(1 + moisture))*Foam::exp(-Foam::pow((T - Tm) / deltaT, 2));
-                mCO2.correctBoundaryConditions();
-                
-                // -- calculation of pre-coefficients for flux calculations
-                jGTilda = - rhoG * gasDarcyMobility * Finv.T();
-                jGTilda.correctBoundaryConditions();
 
-                jGSurf = - linearInterpolate(rhoG * gasDarcyMobility * Finv.T() & fvc::grad(pG)) & physics->mesh().Sf() / mag(physics->mesh().Sf());
-                jCO2Surf = - linearInterpolate((rhoG * omegaC * gasDarcyMobility * Finv.T() & fvc::grad(pG)) + (rhoG * DEffcM * Finv.T() & fvc::grad(omegaC))) & physics->mesh().Sf() / mag(physics->mesh().Sf());
-
-                jDVTilda = - rhoG * DEffvM * Finv.T();
-                jDVTilda.correctBoundaryConditions();
-                jDCTilda = - rhoG * DEffcM * Finv.T();
-                jDCTilda.correctBoundaryConditions();
-                jDATilda = - rhoG * DEffaM * Finv.T();
-                jDATilda.correctBoundaryConditions();
-            
                 // -- correction of diffusive flux
-                jC = - ((jDVTilda & fvc::grad(omegaV)) + (jDCTilda & fvc::grad(omegaC)) + (jDATilda & fvc::grad(omegaAir)));
+                // jC = - ((jDVTilda & fvc::grad(omegaV)) + (jDCTilda & fvc::grad(omegaC)) + (jDATilda & fvc::grad(omegaAir)));
+                // jC = - 3*(omegaV * (jDVTilda & fvc::grad(omegaV)) + omegaC * (jDCTilda & fvc::grad(omegaC)) + omegaAir * (jDATilda & fvc::grad(omegaAir)));
+                // jC = - 0*(omegaV * (jDVTilda & fvc::grad(omegaV)) + omegaC * (jDCTilda & fvc::grad(omegaC)) + omegaAir * (jDATilda & fvc::grad(omegaAir)));
+                jC = (omegaV * (jDVTilda / Mg & fvc::grad(Mg)) + omegaC * (jDCTilda / Mg & fvc::grad(Mg)) + omegaAir * (jDATilda / Mg & fvc::grad(Mg)));
                 jC.correctBoundaryConditions();
 
-                jVE = omegaV * ((jGTilda & fvc::grad(pG)) + jC) + (jDVTilda & fvc::grad(omegaV)); 
-                jCE = omegaC * ((jGTilda & fvc::grad(pG)) + jC) + (jDCTilda & fvc::grad(omegaC)); 
-                jAE = omegaAir * ((jGTilda & fvc::grad(pG)) + jC) + (jDATilda & fvc::grad(omegaAir)); 
-                jVE.correctBoundaryConditions();
-                jCE.correctBoundaryConditions();
-                jAE.correctBoundaryConditions();
+                // jVE = omegaV * ((jGTilda & fvc::grad(pG)) + jC) + (jDVTilda & fvc::grad(omegaV)); 
+                // jCE = omegaC * ((jGTilda & fvc::grad(pG)) + jC) + (jDCTilda & fvc::grad(omegaC)); 
+                // jAE = omegaAir * ((jGTilda & fvc::grad(pG)) + jC) + (jDATilda & fvc::grad(omegaAir)); 
+                // jVE.correctBoundaryConditions();
+                // jCE.correctBoundaryConditions();
+                // jAE.correctBoundaryConditions();
+
+                
+
+                        
+                    #include "EEqn.H"
+
+
+
+
 
                 // jCO2Sf = physics->mesh().Sf() & fvc::interpolate(jCE);
 
                 // if (i % 2 == 0)
                 // {
-                    // -- overall gas-phase balance
-                    #include "concEqG.H"
+                //     // // -- overall gas-phase balance
+                //     // #include "concEqG.H"
                         
-                    #include "EEqn.H"
+                //     // #include "EEqn.H"
 
-                    // -- gas density calculation
-                    rhoG = Mg / univR / T * pG;
-                    rhoG.correctBoundaryConditions();
+                //     // // -- gas density calculation
+                //     // rhoG = Mg / univR / T * pG;
+                //     // rhoG.correctBoundaryConditions();
                     
-                    // -- species equations
-                    
-                    #include "concEqC.H"
-                    #include "concEqV.H"
+                //     // -- species equations
+                //     // #include "concEqV.H"
+                //     #include "concEqC.H"
+                //     #include "concEqV.H"
+                //     // -- last species
+                //     // omegaAir = 1.0 - omegaV - omegaC;
+                //     // omegaAir.correctBoundaryConditions();
+                //     // #include "concEqV.H"
 
 
-                    // -- last species
-                    omegaAir = 1.0 - omegaV - omegaC;
-                    omegaAir.correctBoundaryConditions();
+                //     // // -- last species
+                //     // omegaAir = 1.0 - omegaV - omegaC;
+                //     // omegaAir.correctBoundaryConditions();
 
                 // }
 
                 // else
                 // {
 
-                    // -- species equations
-                    // #include "concEqV.H"
-                    // #include "concEqC.H"
+                //     // -- species equations
+                //     #include "concEqV.H"
+                //     // -- last species
+                //     // omegaAir = 1.0 - omegaV - omegaC;
+                //     // omegaAir.correctBoundaryConditions();
+                //     #include "concEqC.H"
 
                     
+
+
+                    
+
+                // }
+                    // -- overall gas-phase balance
+                    // #include "concEqG.H"
                     // // -- last species
                     // omegaAir = 1.0 - omegaV - omegaC;
                     // omegaAir.correctBoundaryConditions();
 
-                    
-                    // // -- overall gas-phase balance
-                    // #include "concEqG.H"
-                        
-                    // #include "EEqn.H"
-
-                    // // -- gas density calculation
-                    // rhoG = Mg / univR / T * pG;
-                    // rhoG.correctBoundaryConditions();
-                // }
 
                 #include "crustEq.H"
+                                    // -- gas density calculation
+                    // rhoG = Mg / univR / T * pG;
+                    // rhoG.correctBoundaryConditions();
 
                 // -- last species
                 omegaAir = 1.0 - omegaV - omegaC;
@@ -244,24 +296,58 @@ int main(int argc, char *argv[])
 
                 // -- gas properties calculation
                 Mg = 1.0 / (omegaV / molMV + omegaC / molMC + omegaAir / molMAir);
+                // Mg = molMC * T / T;
                 Mg.correctBoundaryConditions();
 
-                // -- molar fractions
-                yV = omegaV / molMV * Mg;
-                yV.correctBoundaryConditions();
-                yC = omegaC / molMC * Mg;
-                yC.correctBoundaryConditions();
-                yA = omegaAir / molMAir * Mg;
-                yA.correctBoundaryConditions();
-
                 // -- gas density calculation
+                // rhoG = Mg / univR / T * pG;
                 rhoG = Mg / univR / T * pG;
                 rhoG.correctBoundaryConditions();
 
-                if (pNIter == 0)
-                {
-                    break;
-                }
+                // if (pimple.finalIter())
+                // {
+                //     for (int i = 0; i < nItersAfter; ++i)
+                //     {
+                //         // -- overall gas-phase balance
+                //         #include "concEqG.H"
+
+                //         rhoG = Mg / univR / T * pG;
+                //         rhoG.correctBoundaryConditions();
+                        
+                //         if (withDeformation == 1)
+                //         {
+                //             // -- deformation laws --> solids4foam with custom visco-elastic model
+                //             physics->evolve();
+                            
+                //             // -- deformation gradient
+                //             F = physics->mesh().lookupObject<volTensorField>("F");
+                //             F.correctBoundaryConditions();
+
+                //             // -- deformation gradient inverse
+                //             Finv = physics->mesh().lookupObject<volTensorField>("Finv");
+                //             Finv.correctBoundaryConditions();
+
+                //             // -- Jacobian of the deformation gradient
+                //             J = physics->mesh().lookupObject<volScalarField>("J");
+                //             J.correctBoundaryConditions();
+
+                //             alphaD = alphaD0 / J;
+                //             alphaD.correctBoundaryConditions();
+
+                //             alphaG = 1.0 - alphaD;
+                //             alphaG.correctBoundaryConditions();
+                //         }
+                //         if (pNIter == 0)
+                //         {
+                //             break;
+                //         }
+
+                //     }
+                // }
+
+
+
+
 
             }
 
@@ -278,6 +364,12 @@ int main(int argc, char *argv[])
                 Info << "Min (alphaG): " << min(alphaG).value() << ", max (alphaG): " << max(alphaG).value() << "." << endl;
                 Info << "Min (J): " << min(J).value() << ", max (J): " << max(J).value() << "." << endl;
                 Info << "Min (gasDarcyMobility): " << min(gasDarcyMobility).value() << ", max (gasDarcyMobility): " << max(gasDarcyMobility) << "." << endl;
+                // -- stiffness of the implicit evaporation diagonal in the moisture balance:
+                //    max(dEvRateDm)/(alphaD0*rhoSScalar/deltaT). <0.1 = negligible, ~1 = the
+                //    source owns the diagonal, >>1 = moisture is effectively algebraic there.
+                Info << "omL    : dEvRateDm/transient = "
+                     << max(dEvRateDm).value()/(alphaD0*rhoSScalar/runTime.deltaT()).value()
+                     << " (max dEvRateDm " << max(dEvRateDm).value() << " kg/m3/s)" << endl;
                 Info << endl;
             }
         }

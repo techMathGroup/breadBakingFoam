@@ -13,9 +13,22 @@ nuG = gasDynamicViscosityPrefactor * Foam::pow(T / dummyT, 1.5) / (T / dummyT + 
 nuG.correctBoundaryConditions();
 
 // -- effective diffusivity
-DEffvM = alphaG * alpha / tortOpen * 1.0 / ((yC / Dvc + yA / Dva) + yV / (1 - omegaV) * (omegaC / Dvc + omegaAir / Dva));
-DEffcM = alphaG * alpha / tortOpen * 1.0 / ((yV / Dvc + yA / Dca) + yC / (1 - omegaC) * (omegaV / Dvc + omegaAir / Dca));
-DEffaM = alphaG * alpha / tortOpen * 1.0 / ((yC / Dca + yV / Dva) + yA / (1 - omegaAir) * (omegaC / Dca + omegaV / Dva));
+// DEffvM = alphaG * alpha / tortOpen * 1.0 / ((yC / Dvc + yA / Dva) + yV / (1 - omegaV) * (omegaC / Dvc + omegaAir / Dva));
+// DEffcM = alphaG * alpha / tortOpen * 1.0 / ((yV / Dvc + yA / Dca) + yC / (1 - omegaC) * (omegaV / Dvc + omegaAir / Dca));
+// DEffaM = alphaG * alpha / tortOpen * 1.0 / ((yC / Dca + yV / Dva) + yA / (1 - omegaAir) * (omegaC / Dca + omegaV / Dva));
+
+DEffvM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * 1.0 / ((yC / Dvc + yA / Dva) + yV / (1 - omegaV) * (omegaC / Dvc + omegaAir / Dva));
+DEffcM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * 1.0 / ((yV / Dvc + yA / Dca) + yC / (1 - omegaC) * (omegaV / Dvc + omegaAir / Dca));
+DEffaM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * 1.0 / ((yC / Dca + yV / Dva) + yA / (1 - omegaAir) * (omegaC / Dca + omegaV / Dva));
+
+// DEffvM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * ((1 - yV) / ((yC / Dvc) + (yA / Dva)));
+// DEffcM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * ((1 - yC) / ((yV / Dvc) + (yA / Dca)));
+// DEffaM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * ((1 - yA) / ((yC / Dca) + (yV / Dva)));
+
+// DEffvM = Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen * Dva;
+// DEffcM = Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen * Dca;
+// DEffaM = Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen * Dca;
+
 DEffvM.correctBoundaryConditions();
 DEffcM.correctBoundaryConditions();
 DEffaM.correctBoundaryConditions();
@@ -27,12 +40,13 @@ scalar logKBaked = Foam::log(gasPermeabilityBaked.value());
 volScalarField alphaGP = 0.5 + Foam::atan((T/dummyT - 273 - TOpenG) / (2.0)) / 3.14159; // Smooth transition from 0 to 1 around T = 65°C
 
 // -- permiability MPC Zhang 2025
-// gasDarcyMobility = Foam::exp(logKRaw + alpha * (logKBaked - logKRaw)) * dimensionedScalar("gasPermeability", gasPermeabilityRaw.dimensions(), 1.0) / nuG;
-gasDarcyMobility = Foam::exp(logKRaw + alphaGP * (logKBaked - logKRaw)) * dimensionedScalar("gasPermeability", gasPermeabilityRaw.dimensions(), 1.0) / nuG;
+gasDarcyMobility = Foam::exp(logKRaw + alpha * (logKBaked - logKRaw)) * dimensionedScalar("gasPermeability", gasPermeabilityRaw.dimensions(), 1.0) / nuG;
+// gasDarcyMobility = Foam::exp(logKRaw + alphaGP * (logKBaked - logKRaw)) * dimensionedScalar("gasPermeability", gasPermeabilityRaw.dimensions(), 1.0) / nuG;
+// gasDarcyMobility = ((1 - alpha) * gasPermeabilityRaw + alpha * gasPermeabilityBaked) / nuG;
 gasDarcyMobility.correctBoundaryConditions();
 
 // -- effective heat conductivity https://www.sciencedirect.com/science/article/pii/S0960308508000333
-// -- ratio of wall thickness to wall-pore thickness (delta)
+// -- ratio of wall thickness to wall-pore thickness (delta)    
 // lambdaEff = dummyLamdba *  (lambdaS.value() - 0.134 * alphaG - 0.219 * Foam::pow(alphaG, 0.5));
 
 forAll(lambdaEff, i)
@@ -83,10 +97,10 @@ dKoeffLucas = (1 - alpha) * alphaG / ((1 - delta) * (univR * T / molMV  * (1 - y
 dKoeffLucas.correctBoundaryConditions();
 
 // -- henrys law parameters and dissolution kinetics
-dimensionedScalar KH0("KH0", dimensionSet(0, 0, 0, 0, 0, 0, 0), 0.035);
-volScalarField kH = KH0 * Foam::exp(2400.0 * (1.0 / (T / dummyT) - 1.0 / 298.15));
-dimensionedScalar kCO2("kCO2", dimensionSet(0, -2, 1, 0, 0, 0, 0), 0.015);
-volScalarField kCO2VSF = kCO2 * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
+// dimensionedScalar KH0("KH0", dimensionSet(0, 0, 0, 0, 0, 0, 0), 0.035);
+kH = KH0 * Foam::exp(2400.0 * (1.0 / (T / dummyT) - 1.0 / 298.15));
+// dimensionedScalar kCO2("kCO2", dimensionSet(0, -2, 1, 0, 0, 0, 0), 0.015);
+kCO2VSF = kCO2 * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
 mCO2Dis = kCO2VSF * (1e5 * XCO2InL / kH / molMC.value() * dummyP - yC * pG);
 pCSat = 1e5 * XCO2InL / kH / molMC.value() * dummyP;
 
