@@ -25,14 +25,16 @@ boundaryField
 {
 	"(wedgeZ0|wedgeZE)"
 	{
-		type wedge;
+		// type wedge;
+		type empty;
 	}
 
-    "(bottom|sides)"
+    "(sides)"
     // "(bottom|sides|sidesOur|topOur|bottomOur)"
     {
         type breadPGMixed;
-        kM              0.01;   // -- mass transfer coefficient
+        // kM              0.01;   // -- mass transfer coefficient
+        kM              1e-4;   // -- mass transfer coefficient
         pGInf            1e5;   // -- oven temperature
 
         // -- mixed BC mandatory entires
@@ -41,8 +43,26 @@ boundaryField
         valueFraction   uniform 0;
         value           uniform 1e5;
         // type zeroGradient;
-        type fixedValue;
-        value $internalField;
+        // type fixedValue;
+        // value $internalField;
+        // type calculated;
+	}
+
+    "(bottom)"
+    // "(bottom|sides|sidesOur|topOur|bottomOur)"
+    {
+        type breadPGMixed;
+        kM              1e-7;   // -- mass transfer coefficient
+        pGInf            1e5;   // -- oven temperature
+
+        // -- mixed BC mandatory entires
+        refValue        uniform 1e5;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 1e5;
+        // type zeroGradient;
+        // type fixedValue;
+        // value $internalField;
         // type calculated;
 	}
     // sides
@@ -51,6 +71,10 @@ boundaryField
     // {
     //     type zeroGradient;
     // }
+        "symmetryP"
+    {
+        type symmetry;
+    }
 }
 
 // ************************************************************************* //

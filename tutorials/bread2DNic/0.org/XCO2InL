@@ -16,13 +16,18 @@ FoamFile
 
 dimensions      [0 0 0 0 0 0 0];
 
-internalField   uniform 0.015e-3;
+// internalField   uniform 1.5e-3;
+internalField   uniform 9.7e-4;
 
 boundaryField
 {
     "symmetryPatch"
     {
         type  symmetry;
+    }
+        "symmetryP"
+    {
+        type symmetry;
     }
 
     sides
@@ -33,7 +38,8 @@ boundaryField
     }
     "(wedgeZ0|wedgeZE)"
 	{
-		type wedge;
+		// type wedge;
+		type empty;
 	}
 
     bottom

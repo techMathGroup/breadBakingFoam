@@ -24,7 +24,8 @@ boundaryField
     // Zhang experiment
     "(wedgeZ0|wedgeZE)"
 	{
-		type wedge;
+		// type wedge;
+		type empty;
 	}   
     
     "(sides|bottom)"
@@ -46,27 +47,46 @@ boundaryField
         // type fixedValue;
         // value $internalField;
         // type zeroGradient;
+
+        // type breadOmegaVGrad;
+        // kM               0.01; // -- mass transfer coefficient
+
+        // // -- mixed BC mandatory entires
+        // refValue        uniform 1e-3;
+        // refGradient     uniform 0;
+        // valueFraction   uniform 0;
+        // value           uniform 0.8;
+        // omegaVInfTableDict   
+        // {
+        //     file "$FOAM_CASE/constant/omegaCInfTable";
+        //     outOfBounds warn;
+        // }
+        // DFieldName       DEffcM;
 	}
     "(bottom)"
     {
-        type breadOmegaVMixed;
-        kM               0.001; // -- mass transfer coefficient
+        // type breadOmegaVMixed;
+        // kM               0.001; // -- mass transfer coefficient
 
-        // -- mixed BC mandatory entires
-        refValue        uniform 8e-3;
-        refGradient     uniform 0;
-        valueFraction   uniform 0;
-        value           uniform 8e-3;
-        omegaVInfTableDict   
-        {
-            file "$FOAM_CASE/constant/omegaVInfTable";
-            outOfBounds warn;
-        }
-        DFieldName       DEffvM;
+        // // -- mixed BC mandatory entires
+        // refValue        uniform 8e-3;
+        // refGradient     uniform 0;
+        // valueFraction   uniform 0;
+        // value           uniform 8e-3;
+        // omegaVInfTableDict   
+        // {
+        //     file "$FOAM_CASE/constant/omegaVInfTable";
+        //     outOfBounds warn;
+        // }
+        // DFieldName       DEffvM;
         // type fixedValue;
         // value $internalField;
-        // type zeroGradient;
+        type zeroGradient;
 	}
+        "symmetryP"
+    {
+        type symmetry;
+    }
 }
 
 

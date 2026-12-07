@@ -17,7 +17,7 @@ FoamFile
 
 solvers
 {
-    "(moisture|XCO2InL|alphaCrust)"
+    "(alphaCrust)"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
@@ -25,14 +25,14 @@ solvers
         relTol          0.01;
     }
 
-    "(moisture|XCO2InL|alphaCrust)Final"
+    "(alphaCrust)Final"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
         tolerance       1e-12;
     }
 
-    "(pG|omegaV|omegaC|T|D)"
+    "(moisture|pG|omegaV|XCO2InL|omegaC|T|D)"
     {
         solver          PBiCGStab;
         preconditioner  DIC;
@@ -40,7 +40,7 @@ solvers
         relTol          0.01;
     }
 
-    "(pG|omegaV|omegaC|T|D)Final"
+    "(moisture|pG|omegaV|XCO2InL|omegaC|T|D)Final"
     {
         solver          PBiCGStab;
         preconditioner  DIC;
@@ -58,9 +58,9 @@ interpolationSchemes
 
 PIMPLE
 {
-    nOuterCorrectors 250;
+    nOuterCorrectors   60;
     debug 2;    // -- debug level
-    nItersAfter 5;
+    nItersAfter 50;
     residualControl
     {
         omegaV        
@@ -85,13 +85,15 @@ relaxationFactors
 {
     fields
     {
-        D 0.1;
-        // // DFinal 0.1;
-        omegaV 0.4;
-        omegaC 0.4;
+        D   1;
+        // // DFinal   1;
+        omegaV    0.9;
+        omegaC    0.9;
+        moisture  0.9;
+        T         0.9;
+        pG        0.9;
         // // // // omegaAir 0.1;
-        T 0.4;
-        pG 0.7;
+
         // rhoG 0.1;
     }
     equations
@@ -100,12 +102,12 @@ relaxationFactors
         // gammaSnGradCorr(omegaV)_0 0.5;
         // gammaSnGradCorr(T)_0 0.5;
         // snGradCorr(D) 0.5;
-        // omegaV 0.999;
-        // omegaC 0.999;
+        // omegaV 0.3;
+        // omegaC 0.3;
         // D 0.9999;
         // T 0.9999;
         // DFinal 0.1;
-        // pG 0.999;
+        // pG 0.3;
         // DFinal 0.95;
     }
 }

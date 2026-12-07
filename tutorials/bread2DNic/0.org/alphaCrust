@@ -25,13 +25,19 @@ boundaryField
 {
 	"(wedgeZ0|wedgeZE)"
 	{
-		type wedge;
+		type empty;
+		// type wedge;
 	}
 	
 	"(sides|bottom)"
 	{
         type zeroGradient;
 	}
+
+    "symmetryP"
+    {
+        type symmetry;
+    }
 }
 
 // ************************************************************************* //

@@ -34,7 +34,7 @@ gasPermeabilityBaked gasPermeabilityBaked [0 2 0 0 0 0 0] 1e-11;
 
 tort 10;
 tortOpen 10;
-tortClosed 10;
+tortClosed 1000;
 
 alphaD0 0.39;
 // alphaD0 0.91;

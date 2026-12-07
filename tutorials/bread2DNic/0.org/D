@@ -40,7 +40,8 @@ boundaryField
 
     "(wedgeZ0|wedgeZE)"
 	{
-		type wedge;
+		// type wedge;
+		type empty;
 	}
 
     "(bottom)"
@@ -48,6 +49,11 @@ boundaryField
         type            fixedValue;
         // type            fixedDisplacementZeroShear;
         value           uniform (0 0 0);
+    }
+
+    "symmetryP"
+    {
+        type symmetry;
     }
 }
 

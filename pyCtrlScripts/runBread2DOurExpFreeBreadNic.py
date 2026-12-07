@@ -14,6 +14,8 @@ from meshGeneration import *
 import re
 import matplotlib.pyplot as plt
 import os
+from myAddFcs import *
+
 
 # CASE FOLDERS==========================================================
 baseCaseDir = '../tutorials/bread2DNic/' # -- base case for simulation
@@ -24,9 +26,9 @@ outFolder = '../ZZ_cases/00_breads/91_ref_/'
 prepBlockMesh = True    # -- preparation of the blockMeshDict script
 makeGeom = True # -- creation of the geometry for computation
 runDynSim = True    # -- run simulation
-prepBlockMesh = False    # -- preparation of the blockMeshDict script
-makeGeom = False # -- creation of the geometry for computation
-runDynSim = False    # -- run simulation
+# prepBlockMesh = False    # -- preparation of the blockMeshDict script
+# makeGeom = False # -- creation of the geometry for computation
+# runDynSim = False    # -- run simulation
 runPostProcess = True   # -- run post-processing
 runWithSlurm = True
 
@@ -38,7 +40,7 @@ timeStepKynuti = 5
 
 # DEFINE PARAMETERS=====================================================
 '''Geometry parameters'''
-mSStep = 0.03e-2 # -- aproximate computational cell size
+mSStep = 0.02e-2 # -- aproximate computational cell size
 rLoaf = 6.5e-2 / 2  # -- loaf radius                
 hLoaf = 6.5e-2  # -- loaf height
 arcL = 3.2e-2    # -- length of the arc at the side of the bread   
@@ -47,7 +49,7 @@ arcL = 3.2e-2    # -- length of the arc at the side of the bread
 DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
 Dl = 5e-12  # -- liquid water difusivity in the dough
 tortOpen = 2.4   # -- tortuosity
-tortClosed = 70   # -- tortuosity
+tortClosed = 1000   # -- tortuosity
 
 # -- heat conductivity of the dough material with porosity 0, i.e. the 
 # -- absolute term in equation (5) in 
@@ -58,14 +60,16 @@ lambdaS = 0.42
 # gasPermeabilityRaw = 1.3e-14
 # gasPermeabilityRaw = 3.7e-14
 gasPermeabilityRaw = 4.5e-14
-gasPermeabilityRaw = 1e-14
-# gasPermeabilityRaw = 1e-15
-# gasPermeabilityRaw = 1e-14
+gasPermeabilityRaw = 0.1e-13
+gasPermeabilityRaw = 1.5e-15
+# gasPermeabilityRaw = 1.5e-14
+# gasPermeabilityRaw = 0.3e-14
 # gasPermeabilityRaw = 2e-14
-gasPermeabilityBaked = 0.5e-11
+gasPermeabilityBaked = 1e-11
 
 # -- heat capacities for the individual phases
-CpS = 1130   # -- solid phase
+# CpS = 1130   # -- solid phase
+CpS = 1800   # -- solid phase
 CpG = 853  # -- CO2
 CpVapor = 1878 # -- water vapors
 CpL = 4200  # -- liquid phase
@@ -76,12 +80,14 @@ rhoS = 726  # -- solid density
 # rhoS = 764  # -- solid density    
 # rhoL = 1000  # -- liquid density 
 # -- initial dough volumetric fraction
-alphaD0 = 0.25   
+# alphaD0 = 0.25   
+alphaD0 = 0.24883  
 
 '''Evaporation and CO2 generation parameters'''
 # -- evaporation / condensation coeficient in Hertz-Knudsen equation
-kMPCOpen = 0.01
-kMPCClosed = 0.01
+kMPCOpen = 2
+# kMPCClosed = 0.01
+kMPCClosed = kMPCOpen
 
 # -- parameters for Oswin model (https://doi.org/10.1016/0260-8774(91)90020-S) (legacy -- not used)
 evCoef1 = -0.0071
@@ -103,43 +109,53 @@ deltaT = 14
 withDeformation = 1 # -- turn on (1) /off (0) deformation
 # withDeformation = 0 # -- turn on (1) /off (0) deformation
 nu = 0.14   # -- Poisson ratio
+# nu = 0.28   # -- Poisson ratio
 E = 30000   # -- Youngs modulus
 muInfRaw = 250   # kappa = 2*mu*nu/(1-2*nu)   
-muV1Raw = 25000 
+# muV1Raw = 25000 
+muV1Raw = 50000 
 # muV1Raw = 12000 
 bakedCoeff = 14
 tau1 = 3.4
 bakedForTau = 10
 bakedForSV = 1
 TOpenG = 65
-TOpenG = 85
+# TOpenG = 85
 
 
 '''Numerics'''
-timeStep = 0.5    # -- computational time step
-plusTime1 = 420 # -- how long to run with deformation
+timeStep = 0.1    # -- computational time step
+plusTime1 = 3000 # -- how long to run with deformation
 plusTime2 = 0 # -- how long to run without deformation
-writeInt = 10   # -- how often to write results
-nIter = 30  # -- number of iterations in each time step
+writeInt = 20   # -- how often to write results
+nIter = 100  # -- number of iterations in each time step
 dynSolver = 'breadBakingFoam'   # -- used solver
 nCores = 8 # -- number of cores to run the simulation
 
-TRelaxAfter = 0.3
+# TRelaxAfter = 0.3
 
 # -- relaxation factors
 DRelax = 1
+TRelax = 1
+omegaCRelax = 0.1
+omegaVRelax = 0.1
+pGRelax =     0.1
 DFinalRelax = 1
 
 '''Boundary conditions'''
 kG = 0.01   # -- external mass transfer coeficient
 alphaG = 10 # -- external heat transfer coeficient 
+alphaG = 20 # -- external heat transfer coeficient 
+alphaGBot = 17 # -- external heat transfer coeficient 
 TOven = 200+273
 
 '''Post-processing'''
 fig, axs = plt.subplots(4, 1, figsize=(9, 21))  # figure with plots
 
 # outFolder = '../ZZ_cases/00_breads/x4_008_newTau_tau_%g_Dl_%g_kOp_%g_kCl_%g_torOp_%g_torCl_%g_lambdaS_%g_R0_%g_perm_%g/'%(tau1, Dl, kMPCOpen, kMPCClosed, tortOpen, tortClosed, lambdaS, R0, gasPermeabilityRaw)
-outFolder = '../ZZ_cases/02_nic/87_nicGen_satOurL_moist0.82_mSStep_%g_pGFlux_DL_%g_nIterAfter_10_nIterBak_%g_prevKin_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g/' %(mSStep, Dl, nIter, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw)
+outFolder = '../ZZ_cases/02_0nic/79_NU_ourCorr_alphaLin_pGBott1e-6_oldOmBC__mSStep_%g_pGFlux_DL_%g_nIterAfter_10_nIterBak_%g_prevKin_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_kMPC_%g/' %(mSStep, Dl, nIter, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw,kMPCOpen)
+# outFolder = '../ZZ_cases/02_0nic/86_corKnizka_pGBott1e-6_oldOmBC__mSStep_0.0004_pGFlux_DL_5e-12_nIterAfter_10_nIterBak_75_prevKin_permRaw_1.5e-15_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_65_bakCoeff_14_muVRaw_50000_nu_0.14_muInfRaw_250_kMPC_2/' 
+# outFolder = '../ZZ_cases/02_nic/84_nicGen_satOurL_moist0.82_mSStep_0.0003_pGFlux_DL_5e-12_nIterAfter_10_nIterBak_30_prevKin_permRaw_1e-14_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_85_bakCoeff_14_muVRaw_25000_nu_0.14_muInfRaw_250_kMPC_0.02/' 
 
 # SCRIPT ITSELF (DO NOT EDIT)===========================================                       
 # -- create OpenFOAMCase object to change values in dictionaries
@@ -168,7 +184,9 @@ tau0 = 10
 if prepBlockMesh:
     # prep2DMeshZhang(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
     # prep2DMeshNic(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
-    prep2DMeshSphereOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
+    # prep2DMeshSphereOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
+    prep2DMeshCylinderOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
+    
 
 # CHANGE THE PARAMETERS IN OPENFOAM DICTIONARIES========================
 # 1) BOUNDARY CONDITIONS
@@ -176,7 +194,7 @@ if prepBlockMesh:
 baseCase.setParameters(
     [
         ['0.org/T', 'alpha', str(alphaG), 'sides'],
-        ['0.org/T', 'alpha', str(alphaG), 'bottom'],
+        ['0.org/T', 'alpha', str(alphaGBot), 'bottom'],
     ]
 )
 
@@ -249,6 +267,10 @@ baseCase.setParameters(
     [
         ['system/fvSolution', 'nOuterCorrectors', str(nIter), 'PIMPLE'],
         ['system/fvSolution', 'D', str(DRelax), 'fields'],
+        ['system/fvSolution', 'pG', str(pGRelax), 'fields'],
+        ['system/fvSolution', 'T', str(TRelax), 'fields'],
+        ['system/fvSolution', 'omegaC', str(omegaCRelax), 'fields'],
+        ['system/fvSolution', 'omegaV', str(omegaVRelax), 'fields'],
         ['system/fvSolution', 'DFinal', str(DFinalRelax), 'fields'],
     ]
 )
@@ -279,10 +301,12 @@ if makeGeom:
         [
             'chmod 755 ./* -R',
             'blockMesh > log.blockMesh',
+            # 'extrudeMesh > log.extrudeMesh',
             'topoSet > log.topoSet',
             'createPatch -overwrite > log.createPatch',
             'rm -rf 0',
             'cp -r 0.org 0',
+            'initPField > log.initP',
             'paraFoam -touch',
         ]
     )
@@ -430,8 +454,8 @@ if runPostProcess:
                     'rm -rf processor*/0',
                     'srun -n%d -N1 intMoisture -parallel > log.intMoisture'%(nCores),
                     'srun -n%d -N1  TLFProbe  -parallel -point "(-0.001941176470588231 0.009585798816568056 0)" > log.TPointA'%(nCores),
-                    'srun -n8 postProcess -func "patchIntegrate(name=sides,field=jGSurf,jGSurf)" -parallel > log.sides', 
-                    'srun -n8 postProcess -func "patchIntegrate(name=bottom,field=jGSurf,jGSurf)" -parallel > log.bottom', 
+                    'srun -n8 postProcess -func "patchIntegrate(name=sides,field=jCO2Surf,jCO2Surf)" -parallel > log.sides', 
+                    'srun -n8 postProcess -func "patchIntegrate(name=bottom,field=jCO2Surf,jCO2Surf)" -parallel > log.bottom', 
                     # 'srun -n%d -N1  TLFProbe  -parallel -point "(-0.001941176470588231 0.009585798816568056 0)" > log.TPointA'%(nCores),
                 ]
             )
@@ -449,14 +473,14 @@ if runPostProcess:
     rows = []
     lines = []
     D = []
-    nProbes = 3
+    nProbes = 1
     if nCores > 1:
         latestTime = baseCase.latestParTime
     else:
         latestTime  = baseCase.latestTime
     with open(baseCase.dir + '/postProcessing/probeZhang/%d/D'%latestTime, 'r') as fl:
         lines = fl.readlines()
-        lines = lines[nProbes+2:]
+        lines = lines[nProbes+1:]
         # print(lines)
         for line in lines:
             parts = line.split(") (")
@@ -474,11 +498,19 @@ if runPostProcess:
     D = np.array(rows)
         
     # -- Load temperature and pressure profiles in probe points
-    probesT = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/%d/T'%latestTime, skiprows=3)
-    probespG = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/%d/pG'%latestTime, skiprows=3)
+    probesT = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/%d/T'%latestTime, skiprows=nProbes+1)
+    probespG = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/%d/pG'%latestTime, skiprows=nProbes+1)
     # CO2Out = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(CO2Flux,name=sides)/%d/surfaceFieldValue.dat'%latestTime, skiprows=6)
-    bottom = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(name=bottom,field=jGSurf,jGSurf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
-    sides = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(name=sides,field=jGSurf,jGSurf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
+    bottom = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(name=bottom,field=jCO2Surf,jCO2Surf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
+    sides = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(name=sides,field=jCO2Surf,jCO2Surf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
+    simA = readDataFromLogFile("%s/log.TPointA" %(baseCase.dir), nCols=3)
+
+
+    acOut = np.copy(bottom) * 0
+    for i in range(acOut.shape[0]):
+        acOut[i, 1] = np.sum(bottom[:i, 1] + sides[:i, 1]) * 0.21 / mSStep * 2 * writeInt
+
+    print(bottom, sides, acOut)
 
     # -- Load total moisture evolution 
     file_path = "%s/log.intMoisture" %baseCase.dir
@@ -510,7 +542,8 @@ if runPostProcess:
     # axs[0].plot(TExpSurface[:,0],TExpSurface[:,1], 'xb', label='surface temperature experiment')
     axs[0].plot(TSimNicA[:,0], TSimNicA[:,1], '--r', label = 'sim Nic A')
     axs[0].plot(TSimNicCrust[:,0], TSimNicCrust[:,1], '--b', label = 'sim Nic crust')
-    # axs[0].plot(probesT[:,0] / 60-timeKynuti/60, probesT[:,1] - 273, 'r', label='center temperature simulation')
+    axs[0].plot(probesT[:,0] / 60-timeKynuti/60, probesT[:,1] - 273, 'b', label='sim our crust')
+    axs[0].plot(simA[:,0] / 60-timeKynuti/60, simA[:,1] - 273, 'r', label='sim A our crust')
     # axs[0].plot(probesT[:,0] / 60-timeKynuti/60, probesT[:,2] - 273, 'b', label='center temperature simulation')
     axs[0].set_xlabel("time (min)")
     axs[0].set_ylabel("T (°C)")
@@ -519,28 +552,29 @@ if runPostProcess:
     axs[0].legend()
 
     # -- Moisture
-    axs[1].plot(moistureSim[:,0] / 60 -timeKynuti/60, moistureSim[:,1] / 9.111, 'b', label='sim our')
-    axs[1].plot(moistureExp[:,0] , moistureExp[:,1], 'xb', label='sim Nic')
+    axs[1].plot(moistureSim[:,0] / 60 -timeKynuti/60, moistureSim[:,1] / 10, 'b', label='sim our')
+    axs[1].plot(moistureExp[:,0] , moistureExp[:,1], '--b', label='sim Nic')
     axs[1].set_xlabel("time (min)")
     axs[1].set_ylabel("total moisture content (-)")
     # axs[1].set_xlim(0,15)
     axs[1].set_title("Total moisture content in the the bread")
     axs[1].legend()
 
-    axs[2].plot(SimNicCO2Out[:,0], SimNicCO2Out[:,1], '--r', label='sim Nic')
-    # axs[2].plot(probespG[:,0] / 60-timeKynuti/60, probespG[:,2], 'b', label='surface pressure simulation')
+    axs[2].plot(SimNicCO2Out[:,0], SimNicCO2Out[:,1], '--b', label='sim Nic')
+    axs[2].plot(bottom[:,0] / 60-timeKynuti/60, acOut[:,1], 'b', label='surface pressure simulation')
     axs[2].set_xlabel("time (min)")
     # axs[2].set_ylabel("p (Pa)")
     # axs[2].set_xlim(0, 15)
     axs[2].set_title("CO2 release")
     axs[2].legend()
+    # print(probesT[1:,0] / 60, D[:, 0, 0])
 
     # -- Displacement
     # axs[3].plot(probesT[1:,0] / 60-timeKynuti/60, D[:, 1, 1], 'b', label='simulation DY')
-    # axs[3].plot(probesT[1:,0] / 60-timeKynuti/60, D[:, 2, 0], 'r', label='simulation DX')
+    axs[3].plot(probesT[:,0] / 60-timeKynuti/60, D[:, 0, 0] / 0.065 * 100, 'b', label='sim our')
     # axs[3].plot(DExp[:,0] / 60, DExp[:,1], 'xr', label='experimental DX')
     # axs[3].plot(DExp[:,0] / 60, DExp[:,2], 'xb', label='experimental DY')
-    axs[3].plot(simNicHeight[:,0], simNicHeight[:,1], '--r', label='sim Nic')
+    axs[3].plot(simNicHeight[:,0], simNicHeight[:,1], '--b', label='sim Nic')
     axs[3].set_xlabel("time (min)")
     axs[3].set_ylabel("displacement in X and Y directions")
     # axs[3].set_xlim(0,15)

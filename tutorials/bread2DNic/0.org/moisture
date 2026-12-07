@@ -31,12 +31,17 @@ boundaryField
 
 	"(wedgeZ0|wedgeZE)"
 	{
-		type wedge;
+		// type wedge;
+		type empty;
 	}
   "symmetryPatch"
   {
     type  symmetry;
   }
+      "symmetryP"
+    {
+        type symmetry;
+    }
 }
 
 // ************************************************************************* //

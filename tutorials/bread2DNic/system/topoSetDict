@@ -51,6 +51,29 @@ actions
         }
     }
 
+    // {
+    //     name    selectedFacesSYM;
+    //     type    faceSet;
+    //     action  new;
+    //     source  patchToFace;
+    //     sourceInfo
+    //     {
+    //         patch   "wedgeZE";  // <-- Change to your source patch name
+    //     }
+    // }
+
+    // {
+    //     name    selectedFacesSYM;
+    //     type    faceSet;
+    //     action  subset;
+    //     source normalToFace;
+    //     sourceInfo
+    //     {
+    //         normal (0 -1 0);     // Vector
+    //         cos     0.01;       // Tolerance (max cos of angle)
+    //     }
+    // }
+
     // Optional Step 3: Create a faceZone from the faceSet (if needed)
     // {
     //     name    selectedFacesZone;

@@ -22,7 +22,8 @@ mechanical
 (
     bread
     {
-        type            viscoBread;
+        // type            viscoBread;
+        type            viscoBreadNic;
         rho             rho [ 1 -3 0 0 0 0 0 ] 300; // -- NOTE: not used (calculated in solids4foam)
         E               E [ 1 -1 -2 0 0 0 0 ] 12000;
         nu              nu [ 0 0 0 0 0 0 0 ] 0.49;

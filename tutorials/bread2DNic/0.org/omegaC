@@ -16,7 +16,7 @@ FoamFile
 
 dimensions      [0 0 0 0 0 0 0];
 
-internalField   uniform 0.02;
+internalField   uniform 0.8;
 // internalField   uniform 0.02;
 
 boundaryField
@@ -24,7 +24,8 @@ boundaryField
     // Zhang experiment
     "(wedgeZ0|wedgeZE)"
 	{
-		type wedge;
+		// type wedge;
+		type empty;
 	}   
     
     "(sides)"
@@ -36,7 +37,7 @@ boundaryField
         refValue        uniform 1e-3;
         refGradient     uniform 0;
         valueFraction   uniform 0;
-        value           uniform 1e-3;
+        value           uniform 0.8;
         omegaVInfTableDict   
         {
             file "$FOAM_CASE/constant/omegaCInfTable";
@@ -44,29 +45,49 @@ boundaryField
         }
         DFieldName       DEffcM;
         // type fixedValue;
-        // value $internalField;
+        // value uniform 1e-3;
         // type zeroGradient;
+
+        // type breadOmegaVGrad;
+        // kM               0.01; // -- mass transfer coefficient
+
+        // // -- mixed BC mandatory entires
+        // refValue        uniform 1e-3;
+        // refGradient     uniform 0;
+        // valueFraction   uniform 0;
+        // value           uniform 0.8;
+        // omegaVInfTableDict   
+        // {
+        //     file "$FOAM_CASE/constant/omegaCInfTable";
+        //     outOfBounds warn;
+        // }
+        // DFieldName       DEffcM;
 	}
     "(bottom)"
     {
-        type breadOmegaVMixed;
-        kM               0.001; // -- mass transfer coefficient
+        // type breadOmegaVMixed;
+        // kM               0.001; // -- mass transfer coefficient
 
-        // -- mixed BC mandatory entires
-        refValue        uniform 1e-3;
-        refGradient     uniform 0;
-        valueFraction   uniform 0;
-        value           uniform 1e-3;
-        omegaVInfTableDict   
-        {
-            file "$FOAM_CASE/constant/omegaCInfTable";
-            outOfBounds warn;
-        }
-        DFieldName       DEffcM;
+        // // -- mixed BC mandatory entires
+        // refValue        uniform 1e-3;
+        // refGradient     uniform 0;
+        // valueFraction   uniform 0;
+        // value           uniform 0.5;
+        // omegaVInfTableDict   
+        // {
+        //     file "$FOAM_CASE/constant/omegaCInfTable";
+        //     outOfBounds warn;
+        // }
+        // DFieldName       DEffcM;
         // type fixedValue;
         // value $internalField;
-        // type zeroGradient;
+        type zeroGradient;
 	}
+
+        "symmetryP"
+    {
+        type symmetry;
+    }
 }
 
 
