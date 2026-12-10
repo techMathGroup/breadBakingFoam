@@ -17,20 +17,20 @@ FoamFile
 
 application     breadBakingFoam;
 
-startFrom       latestTime;
+startFrom       startTime;
 
 startTime 	    0;
 
 stopAt          endTime;
 
-endTime   	           900;
+endTime     	             3000;
 
-deltaT              1;
+deltaT                  0.01;
 
 writeControl        adjustableRunTime;
 
-writeInterval    	   20;
-// writeInterval    	   20;
+writeInterval      	     20;
+// writeInterval      	     20;
 
 purgeWrite      0;
 
@@ -47,6 +47,8 @@ timeFormat      general;
 timePrecision   8;
 
 runTimeModifiable true;
+
+maxCo           0.8;
 
 
 // functions

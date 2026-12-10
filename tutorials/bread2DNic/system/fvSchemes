@@ -34,7 +34,8 @@ ddtSchemes
 gradSchemes
 {
     // default            Gauss linear;
-    default            extendedLeastSquares 0.0;
+    default            Gauss linear;
+    // default            extendedLeastSquares 0.0 ;
     // default            leastSquares;
     // default            pointCellsLeastSquares;
     // grad(pG)           Gauss linear;
@@ -53,8 +54,15 @@ gradSchemes
 divSchemes
 {
     // default                             Gauss linear;
-    default                              Gauss linear;
+    default                              none;
     div((J*T((sigma&Finv.T()))))        Gauss linear;
+    div(jGFlux,omegaC)                  Gauss SFCD jGFlux;
+    div(jGFlux,omegaV)                  Gauss SFCD jGFlux;
+    // grad(omegaAir)          
+    // div(jGFlux,omegaC)                   Gauss upwind jGFlux;
+    // div(jGFlux,omegaV)                   Gauss upwind jGFlux;
+    // div(jC)                             Gauss upwind jCFlux;
+    // div((jC|3))                             Gauss upwind jCFlux;
     // default                             Gauss upwind CO2Flux;
     // default                             none;
     // div(((J*Finv)&((pG-p)*(1))))        Gauss linear;
@@ -62,32 +70,57 @@ divSchemes
 
 laplacianSchemes
 {
-    // default            Gauss linear limited corrected 0.7;
-    default           Gauss linear corrected 0.7;
-    laplacian(DD,D)                                                 Gauss linear corrected 0.7;
-    laplacian((((lambdaEff*J)*Finv)&Finv.T()),T)                    Gauss linear corrected 0.7;
-    laplacian(((J*Finv)&jGTilda),pG)                                Gauss SFCD jGSurf corrected 0.7;
-    laplacian(((J*omegaC)*(Finv&(jDCTilda-jDATilda))),omegaC)       Gauss linear corrected 0.7;
-    laplacian(((J*omegaC)*(Finv&(jDVTilda-jDATilda))),omegaV)       Gauss linear corrected 0.7;
-    laplacian(((J*Finv)&jDCTilda),omegaC)                           Gauss linear corrected 0.7;
-    laplacian(((J*Finv)&jDVTilda),omegaV)                           Gauss linear corrected 0.7;
-    // laplacian((rho*((DclWl*0.1)*2.4)),XCO2InL)                           Gauss linear corrected 0.7;
-    laplacian(((J*Finv)&(jGTilda*omegaC)),pG)                       Gauss SFCD jGSurf corrected 0.7;
-    laplacian(((J*Finv)&(jGTilda*omegaV)),pG)                       Gauss SFCD jGSurf corrected 0.7;
-    laplacian(((J*omegaV)*(Finv&(jDCTilda-jDATilda))),omegaC)       Gauss linear corrected 0.7;
-    laplacian(((J*omegaV)*(Finv&(jDVTilda-jDATilda))),omegaV)       Gauss linear corrected 0.7;
+    default            Gauss linear corrected 0.7;
+    // default            none;
+    // default           Gauss linear corrected 0.7;
+    // laplacian(DD,D)                                                 Gauss linear corrected 0.7;
+    // laplacian((((lambdaEff*J)*Finv)&Finv.T()),T)                    Gauss linear corrected 0.7;
+    // laplacian(((J*Finv)&jGTilda),pG)                                Gauss SFCD jGSurf corrected 0.7;
+    // laplacian(((J*omegaC)*(Finv&(jDCTilda-jDATilda))),omegaC)       Gauss linear corrected 0.7;
+    // laplacian(((J*omegaC)*(Finv&(jDVTilda-jDATilda))),omegaV)       Gauss linear corrected 0.7;
+    // laplacian(((J*Finv)&jDCTilda),omegaC)                           Gauss linear corrected 0.7;
+    // laplacian(((J*Finv)&jDVTilda),omegaV)                           Gauss linear corrected 0.7;
+    // // laplacian((rho*((DclWl*0.1)*2.4)),XCO2InL)                           Gauss linear corrected 0.7;
+    // laplacian(((J*Finv)&(jGTilda*omegaC)),pG)                       Gauss SFCD jGSurf corrected 0.7;
+    // laplacian(((J*Finv)&(jGTilda*omegaV)),pG)                       Gauss SFCD jGSurf corrected 0.7;
+    // laplacian(((J*omegaV)*(Finv&(jDCTilda-jDATilda))),omegaC)       Gauss linear corrected 0.7;
+    // laplacian(((J*omegaV)*(Finv&(jDVTilda-jDATilda))),omegaV)       Gauss linear corrected 0.7;
     // default            relaxedNonOrthoGauss linear corrected 0.5;
 }
 
-snGradSchemes
-{
-    default             corrected 0.7;
-}
+// snGradSchemes
+// {
+    // default             corrected 0.7;
+    // default             Gauss linear orthogonal;
+// }
 
 interpolationSchemes
 {
-    default            linear;
-    // interpolate(impK) linear;
+    default             none;
+    interpolate(impK)   linear;
+    interpolate(jC) upwind jCFlux;    
+    permIntrp SFCD jGFlux;    
+    DEffcInterp linear;    
+    interpolate(omegaC) linear;
+    interpolate(omegaV) linear;
+
+    dotInterpolate(((S&interpolate(((J*Finv)&jDCTilda)))-(((S&interpolate(((J*Finv)&jDCTilda)))&(S|magSf))*(S|magSf))),grad(omegaC))    linear; // WHERE???? BC??
+    dotInterpolate(((S&interpolate(((J*Finv)&jDVTilda)))-(((S&interpolate(((J*Finv)&jDVTilda)))&(S|magSf))*(S|magSf))),grad(omegaV))    linear; 
+
+    dotInterpolate(((S&interpolate(((J*Finv)&jGTilda)))-(((S&interpolate(((J*Finv)&jGTilda)))&(S|magSf))*(S|magSf))),grad(pG))  linear; // intrp in BC
+
+    interpolate((J*(Finv&(-dKoeffLucas*(Finv.T()&grad(awPSat)))))) linear;
+    dotInterpolate(((S&interpolate((((rho*dummyD)*J)*(Finv&Finv.T()))))-(((S&interpolate((((rho*dummyD)*J)*(Finv&Finv.T()))))&(S|magSf))*(S|magSf))),grad(moisture)) linear;
+    dotInterpolate(((S&interpolate((((rho*((DclWl*0.1)|2.4))*J)*(Finv&Finv.T()))))-(((S&interpolate((((rho*((DclWl*0.1)|2.4))*J)*(Finv&Finv.T()))))&(S|magSf))*(S|magSf))),grad(XCO2InL)) linear;
+    dotInterpolate(((S&interpolate((((lambdaEff*J)*Finv)&Finv.T())))-(((S&interpolate((((lambdaEff*J)*Finv)&Finv.T())))&(S|magSf))*(S|magSf))),grad(T)) linear;
+
+    dotInterpolate(((S&interpolate(((J*omegaAir)*(Finv&jDATilda))))-(((S&interpolate(((J*omegaAir)*(Finv&jDATilda))))&(S|magSf))*(S|magSf))),grad(omegaAir)) linear;
+    dotInterpolate(((S&interpolate(((J*omegaC)*(Finv&jDCTilda))))-(((S&interpolate(((J*omegaC)*(Finv&jDCTilda))))&(S|magSf))*(S|magSf))),grad(omegaC)) linear;
+    dotInterpolate(((S&interpolate(((J*omegaV)*(Finv&jDVTilda))))-(((S&interpolate(((J*omegaV)*(Finv&jDVTilda))))&(S|magSf))*(S|magSf))),grad(omegaV)) linear;
+    dotInterpolate(((S&interpolate((((3*J)*omegaAir)*(Finv&jDATilda))))-(((S&interpolate((((3*J)*omegaAir)*(Finv&jDATilda))))&(S|magSf))*(S|magSf))),grad(omegaAir)) linear;
+    dotInterpolate(((S&interpolate((((3*J)*omegaC)*(Finv&jDCTilda))))-(((S&interpolate((((3*J)*omegaC)*(Finv&jDCTilda))))&(S|magSf))*(S|magSf))),grad(omegaC)) linear;
+    dotInterpolate(((S&interpolate((((3*J)*omegaV)*(Finv&jDVTilda))))-(((S&interpolate((((3*J)*omegaV)*(Finv&jDVTilda))))&(S|magSf))*(S|magSf))),grad(omegaV)) linear;
+
     // default            upwind jLCorr;
     // interpolate((jVE*(Cp*(T-TRef)))) linear;
     // interpolate((Finv&jL)) SFCD jLCorr;
@@ -96,7 +129,7 @@ interpolationSchemes
 fluxRequired
 {
     default         no;
-    // p;
+    pG;
 }
 
 // ************************************************************************* //

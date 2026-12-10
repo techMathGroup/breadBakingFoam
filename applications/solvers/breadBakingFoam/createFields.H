@@ -161,7 +161,7 @@ volScalarField pSat
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        writeOption2
+        IOobject::NO_WRITE
     ),
     dummyP * 1e3 * Foam::exp(16.2886 - 3816.44 / (T / dummyT - 46.13)),
     "calculated"
@@ -354,10 +354,27 @@ volVectorField jC
         writeOption2
     ),
     // physics->mesh(),
-    (omegaV * (jDVTilda & fvc::grad(omegaV)) + (omegaC * jDCTilda & fvc::grad(omegaC)) + (omegaAir * jDATilda & fvc::grad(omegaAir))),
+    - 3*(omegaV * (jDVTilda & fvc::grad(omegaV)) + omegaC * (jDCTilda & fvc::grad(omegaC)) + omegaAir * (jDATilda & fvc::grad(omegaAir))),
     "calculated"
 );
 jC.correctBoundaryConditions();
+
+surfaceScalarField jCFlux
+(
+    IOobject
+    (
+        "jCFlux",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::READ_IF_PRESENT,
+        writeOption2
+    ),
+    // physics->mesh(),
+    // - 3*(fvc::interpolate(omegaV) * (fvc::interpolate(jDVTilda) & fvc::snGrad(omegaV)) + fvc::interpolate(omegaC) * (fvc::interpolate(jDCTilda) & fvc::snGrad(omegaC)) + fvc::interpolate(omegaAir) * (fvc::interpolate(jDATilda) & fvc::snGrad(omegaAir)))
+    //  3*(fvc::interpolate(omegaV * rhoG * DEffaM) * ( fvc::snGrad(omegaV)) + fvc::interpolate(omegaC * rhoG * DEffaM) * ( fvc::snGrad(omegaC)) + fvc::interpolate(omegaAir * rhoG * DEffaM) * (fvc::snGrad(omegaAir)))
+    linearInterpolate(jC) & physics->mesh().Sf()
+);
+// jC.correctBoundaryConditions();
 
 
 // volVectorField fluxG
@@ -732,6 +749,21 @@ surfaceScalarField jLSurf
     - linearInterpolate(Finv & (dKoeffLucas * ((Finv.T() & fvc::grad(pV))))) & physics->mesh().Sf()
 );
 
+
+
+surfaceScalarField jGFlux
+(
+    IOobject
+    (
+        "jGFlux",
+        runTime.timeName(),
+        physics->mesh(),
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    - linearInterpolate(rhoG * gasDarcyMobility * J * Finv & (Finv.T() & fvc::grad(pG))) & physics->mesh().Sf()
+);
+
 surfaceScalarField jGSurf
 (
     IOobject
@@ -740,10 +772,11 @@ surfaceScalarField jGSurf
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        writeOption2
+        IOobject::AUTO_WRITE
     ),
-    - linearInterpolate(rhoG * gasDarcyMobility * Finv.T() & fvc::grad(pG)) & physics->mesh().Sf() / mag(physics->mesh().Sf())
+    jGFlux / mag(physics->mesh().Sf())
 );
+
 
 surfaceScalarField jCO2Surf
 (
@@ -755,7 +788,7 @@ surfaceScalarField jCO2Surf
         IOobject::READ_IF_PRESENT,
         IOobject::AUTO_WRITE
     ),
-    - linearInterpolate((rhoG * omegaC * gasDarcyMobility * Finv.T() & fvc::grad(pG)) + (rhoG * DEffcM * Finv.T() & fvc::grad(omegaC))) & physics->mesh().Sf() / mag(physics->mesh().Sf())
+    jGSurf * fvc::interpolate(omegaC) - ((fvc::interpolate((rhoG * DEffcM * Finv.T() & fvc::grad(omegaC)), "DEffcInterp") & physics->mesh().Sf()) / mag(physics->mesh().Sf()))
 );
 
 volScalarField pCSat
@@ -780,7 +813,7 @@ volScalarField porosity
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        writeOption2
+        writeOption1
     ),
     alphaG + (alphaD0 * rhoSScalar * moisture) / (rhoL),
     "calculated"

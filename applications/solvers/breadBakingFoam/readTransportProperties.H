@@ -90,7 +90,7 @@ dimensionedScalar CpAir = dimensionedScalar("CpAir", dimEnergy/dimMass/dimTemper
 
 
 // omegaVInfInfDict_ = transportProperties.subDict("omegaVInfDict");
-Foam::interpolationTable<scalar> omegaVInfTable_ = Foam::interpolationTable<scalar>(transportProperties.subDict("omegaVInfTableDict"));
+// Foam::interpolationTable<scalar> omegaVInfTable_ = Foam::interpolationTable<scalar>(transportProperties.subDict("omegaVInfTableDict"));
 
 
 // -- reaction

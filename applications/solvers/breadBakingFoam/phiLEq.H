@@ -1,6 +1,6 @@
 // -- surface liquid flux by Lucas
-// tmp<volVectorField> jL = -dKoeffLucas * ((Finv.T() & fvc::grad(awPSat)));
-tmp<volVectorField> jL = -dKoeffLucas * ((Finv.T() & fvc::grad(pV)));
+tmp<volVectorField> jL = -dKoeffLucas * ((Finv.T() & fvc::grad(awPSat)));
+// tmp<volVectorField> jL = -dKoeffLucas * ((Finv.T() & fvc::grad(pV)));
 jLSurf = fvc::interpolate(J * (Finv & jL)) & physics->mesh().Sf();
 
 // -- disable flux through boundaries

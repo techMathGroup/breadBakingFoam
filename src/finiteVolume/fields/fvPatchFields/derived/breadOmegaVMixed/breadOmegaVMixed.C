@@ -310,8 +310,10 @@ void Foam::breadOmegaVMixedFvPatchScalarField::evaluate(const Pstream::commsType
             {
                 if (a[faceI] / f[faceI] < SMALL)
                 {
-                    this->valueFraction()[faceI] = 0;
-                    this->refGrad()[faceI] = 0;
+                    // this->valueFraction()[faceI] = 0;
+                    // this->refGrad()[faceI] = 0;
+                    this->valueFraction() = 1;
+                    this->refValue() = SMALL;
                 }
                 else
                 {

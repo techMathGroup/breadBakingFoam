@@ -27,7 +27,7 @@ volScalarField kEvap
         runTime.timeName(),
         physics->mesh(),
         IOobject::NO_READ,
-        writeOption2
+        IOobject::NO_WRITE
     ),
     physics->mesh(),
     dimensionedScalar("kEvap0", dimMass/dimVolume/dimTime/dimPressure, 0),
@@ -36,20 +36,20 @@ volScalarField kEvap
 
 // -- derivative of the evaporation rate w.r.t. the moisture content,
 //     dEvRateDm = kEvap*d(aw*pSat)/d(moisture) >= 0   [kg/m3/s]
-volScalarField dEvRateDm
-(
-    IOobject
-    (
-        "dEvRateDm",
-        runTime.timeName(),
-        physics->mesh(),
-        IOobject::NO_READ,
-        writeOption2
-    ),
-    physics->mesh(),
-    dimensionedScalar("dEvRateDm0", dimMass/dimVolume/dimTime, 0),
-    "calculated"
-);
+// volScalarField dEvRateDm
+// (
+//     IOobject
+//     (
+//         "dEvRateDm",
+//         runTime.timeName(),
+//         physics->mesh(),
+//         IOobject::NO_READ,
+//         writeOption2
+//     ),
+//     physics->mesh(),
+//     dimensionedScalar("dEvRateDm0", dimMass/dimVolume/dimTime, 0),
+//     "calculated"
+// );
 
 volScalarField lambdaEff
 (
@@ -90,7 +90,7 @@ volScalarField DEffcM
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        writeOption2
+        IOobject::NO_WRITE
     ),
     DG * omegaV,
     "calculated"
@@ -105,7 +105,7 @@ volScalarField DEffaM
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        writeOption2
+        IOobject::NO_WRITE
     ),
     DG * omegaV,
     "calculated"
@@ -120,7 +120,7 @@ volScalarField Dvc
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        writeOption2
+        IOobject::NO_WRITE
     ),
     dimensionedScalar("Dvc", DG.dimensions(), 2.15e-5) * Foam::pow(T / dimensionedScalar("dummyT", dimTemperature, 300), 1.75),
     "calculated"
@@ -165,7 +165,7 @@ volScalarField a
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        IOobject::AUTO_WRITE
+        IOobject::NO_WRITE
     ),
     physics->mesh(),
     // Foam::exp(evCoef1 * T / dummyT + evCoef2),
@@ -182,7 +182,7 @@ volScalarField aw
         runTime.timeName(),
         physics->mesh(),
         IOobject::READ_IF_PRESENT,
-        IOobject::AUTO_WRITE
+        writeOption2
     ),
     physics->mesh(),
     // Foam::exp(evCoef1 * T / dummyT + evCoef2),

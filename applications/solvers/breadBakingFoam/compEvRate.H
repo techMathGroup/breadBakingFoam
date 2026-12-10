@@ -10,9 +10,9 @@ a.correctBoundaryConditions();
 // -- update water activity
 forAll(aw, cellI)
 {
-    if (moistureSafe[cellI] > SMALL)
+    if (moisture[cellI] > SMALL)
     {
-        aw[cellI] = Foam::pow(moistureSafe[cellI] * 100.0 / a[cellI], invNCoeff) / (Foam::pow(moistureSafe[cellI] * 100.0 / a[cellI], invNCoeff) + 1.0);    
+        aw[cellI] = Foam::pow(moisture[cellI] * 100.0 / a[cellI], invNCoeff) / (Foam::pow(moisture[cellI] * 100.0 / a[cellI], invNCoeff) + 1.0);    
     } 
     else
     {
@@ -39,10 +39,7 @@ forAll(aw.boundaryField(), patchI)
 
 
 // -- regime transition function
-// alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen * 0.125)) / 3.1415 + 0.5;
-// alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen * 0.125)) / Foam::constant::mathematical::pi + 0.5;
 alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen)) / Foam::constant::mathematical::pi + 0.5;
-
 
 forAll(alpha, cellI)
 {
@@ -61,41 +58,6 @@ forAll(alpha, cellI)
 }
 alpha.correctBoundaryConditions();
 
-// forAll(aw.boundaryField(), patchI)
-// {
-//     scalarField& alphaP = alpha.boundaryFieldRef()[patchI];
-//     scalarField& TP = T.boundaryFieldRef()[patchI];
-//     forAll(alphaP, faceI)
-//     {
-//         if (TP[faceI] < 57+273)
-//         {
-//             alphaP[faceI] = SMALL;    
-//         }
-//         else if (TP[faceI] > 67+273)
-//         {
-//             alphaP[faceI] = 1 - SMALL;
-//         }
-//         else
-//         {
-//             alphaP[faceI] = 1.0 / 10.0 * (TP[faceI] - 273.0) - (62.0 - 5.0) / 10.0;
-//         }
-//     }
-// }
-
-
-// -- boundary conditions are opened
-// forAll(alpha.boundaryField(), patchI)
-// {
-//     if (jLSurf.boundaryField()[patchI].type() == "calculated")
-//     {
-//         scalarField& alphaP = alpha.boundaryFieldRef()[patchI];
-//         forAll(alphaP, faceI)
-//         {
-//             alphaP[faceI] = 1 - SMALL;
-//         }
-//     }
-// }
-
 // -- evaporation coefficient
 kMPC = alpha * kMPCOpen + (1 - alpha) * kMPCClosed;
 kMPC.correctBoundaryConditions();
@@ -107,8 +69,6 @@ pV = pG * yV;
 pV.correctBoundaryConditions();
 
 // -- evaporation rate
-// -- kEvap holds the prefactor, so that evRate = kEvap*(awPSat - pV). The same
-//    coefficient is reused for the implicit linearisation in phiLEq.H.
 kEvap = kMPC * availSurf / univR / Foam::pow(T / dummyT, 0.5) / dummyT * molMV;
 kEvap.correctBoundaryConditions();
 

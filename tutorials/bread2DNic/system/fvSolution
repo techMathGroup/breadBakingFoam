@@ -17,34 +17,53 @@ FoamFile
 
 solvers
 {
-    "(alphaCrust)"
+    "(alphaCrust|omegaV|omegaC)"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
-        tolerance       1e-12;
+        tolerance       1e-6;
         relTol          0.01;
     }
 
-    "(alphaCrust)Final"
+    "(alphaCrust|omegaV|omegaC)Final"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
-        tolerance       1e-12;
+        tolerance       1e-6;
     }
 
-    "(moisture|pG|omegaV|XCO2InL|omegaC|T|D)"
+    // "(moisture|pG|omegaV|omegaC|XCO2InL|T|D)"
+    "(moisture|pG|XCO2InL|T|D|DFinal|pGFinal)"
     {
         solver          PBiCGStab;
         preconditioner  DIC;
-        tolerance       1e-12;
+        tolerance       1e-6;
         relTol          0.01;
     }
 
-    "(moisture|pG|omegaV|XCO2InL|omegaC|T|D)Final"
+    // "(moisture|pG|omegaV|omegaC|XCO2InL|T|D)Final"
+    "(moisture|XCO2InL|T)Final"
     {
         solver          PBiCGStab;
         preconditioner  DIC;
-        tolerance       1e-12;
+        tolerance       1e-6;
+    }
+
+    D
+    {
+        solver          PCG;
+        preconditioner  FDIC;
+        tolerance       1e-6;
+        relTol          0.01;
+    }
+
+    DFinal
+    {
+        solver          PCG;
+        preconditioner  FDIC;
+        tolerance       1e-6;
+        relTol          0.05;
+        // relTol          0.1;
     }
 
 
@@ -58,24 +77,24 @@ interpolationSchemes
 
 PIMPLE
 {
-    nOuterCorrectors   60;
+    nOuterCorrectors       100;
     debug 2;    // -- debug level
-    nItersAfter 50;
+    nItersAfter 75;
     residualControl
     {
         omegaV        
         {
-            tolerance 1e-9;
+            tolerance 1e-5;
             relTol 0;
         }
         T           
         {
-            tolerance 1e-9;
+            tolerance 1e-5;
             relTol 0;
         }
         pG         
         {
-            tolerance 1e-9;
+            tolerance 1e-5;
             relTol 0;
         }
     }
@@ -85,29 +104,33 @@ relaxationFactors
 {
     fields
     {
-        D   1;
-        // // DFinal   1;
-        omegaV    0.9;
-        omegaC    0.9;
-        moisture  0.9;
-        T         0.9;
-        pG        0.9;
+        D       1;
+        // // DFinal       1;
+        omegaV        0.5;
+        omegaC        0.5;
+        // moisture      0.9;
+        // T             0.8;
+        pG            0.5;
         // // // // omegaAir 0.1;
 
         // rhoG 0.1;
     }
     equations
     {
-        // gammaSnGradCorr(pG)_0 0.5;
-        // gammaSnGradCorr(omegaV)_0 0.5;
-        // gammaSnGradCorr(T)_0 0.5;
-        // snGradCorr(D) 0.5;
-        // omegaV 0.3;
-        // omegaC 0.3;
+        gammaSnGradCorr(moisture)_0 0.5;
+        gammaSnGradCorr(XCO2InL)_0 0.5;
+        gammaSnGradCorr(pG)_0 0.5;
+        gammaSnGradCorr(omegaV)_0 0.5;
+        gammaSnGradCorr(omegaC)_0 0.5;
+        gammaSnGradCorr(T)_0 0.5;
+        snGradCorr(D) 0.5;
+        // omegaV  0.1;
+        // omegaC  0.1;
+        // pG      0.1;
         // D 0.9999;
         // T 0.9999;
         // DFinal 0.1;
-        // pG 0.3;
+        
         // DFinal 0.95;
     }
 }

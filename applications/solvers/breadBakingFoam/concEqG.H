@@ -26,14 +26,16 @@ fvScalarMatrix pGEq
     // + fvc::laplacian(3 * J * omegaC * (Finv & (jDCTilda)), omegaC)   // self: exact, positive
     // + fvc::laplacian(3 * J * omegaAir * (Finv & (jDATilda)), omegaAir)   // self: exact, positive
 
+    // + fvc::div(jCFlux.oldTime())
+
     
     // + fvc::laplacian(J * omegaC * (Finv & jDVTilda), omegaV)
     // + fvc::laplacian(J * omegaC * (Finv & jDCTilda), omegaC)
     // + fvc::laplacian(J * omegaC * (Finv & jDATilda), omegaAir)
 
-    - fvc::laplacian(J * Finv & jDVTilda * omegaV / Mg, Mg)
-    - fvc::laplacian(J * Finv & jDCTilda * omegaC / Mg, Mg)
-    - fvc::laplacian(J * Finv & jDATilda * omegaAir / Mg, Mg)
+    // - fvc::laplacian(J * Finv & jDVTilda * omegaV / Mg, Mg)
+    // - fvc::laplacian(J * Finv & jDCTilda * omegaC / Mg, Mg)
+    // - fvc::laplacian(J * Finv & jDATilda * omegaAir / Mg, Mg)
 
     // -- CO2 generation by fermentation 
     + J * mCO2
@@ -47,6 +49,11 @@ fvScalarMatrix pGEq
 
     // - liquidOutFlux
 );
+
+// jGFlux = fvc::interpolate(rhoG * gasDarcyMobility * J * Finv & (Finv.T() & fvc::grad(pG))) & physics->mesh().Sf();
+// jGFlux = pGEq.flux();
+
+
 
 pGEq.relax();
 
