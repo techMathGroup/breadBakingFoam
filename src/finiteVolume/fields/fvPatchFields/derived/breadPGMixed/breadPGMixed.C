@@ -272,7 +272,8 @@ void Foam::breadPGMixedFvPatchScalarField::evaluate(const Pstream::commsTypes)
             const volScalarField& T = this->db().objectRegistry::lookupObject<volScalarField>("T");
             const volScalarField& rhoG = this->db().objectRegistry::lookupObject<volScalarField>("rhoG");
             const volScalarField& Mg = this->db().objectRegistry::lookupObject<volScalarField>("Mg");
-            const volVectorField jC = this->db().objectRegistry::lookupObject<volVectorField>("jC");
+            // const volVectorField jC = this->db().objectRegistry::lookupObject<volVectorField>("jC");
+            const surfaceScalarField jCFlux = this->db().objectRegistry::lookupObject<surfaceScalarField>("jCFlux");
             // const volScalarField& alphaS = this->db().objectRegistry::lookupObject<volScalarField>("alphaS");
             // const volScalarField& alphaL = this->db().objectRegistry::lookupObject<volScalarField>("alphaL");
             // const volVectorField& sumDiffFlux = this->db().objectRegistry::lookupObject<volVectorField>("sumDiffFlux");
@@ -281,19 +282,22 @@ void Foam::breadPGMixedFvPatchScalarField::evaluate(const Pstream::commsTypes)
             scalarField permBound = perm.boundaryField()[patch().index()];
             scalarField MgBound = Mg.boundaryField()[patch().index()];
             scalarField TBound = T.boundaryField()[patch().index()];
-            vectorField jCBound = jC.boundaryField()[patch().index()];
+            // vectorField jCBound = jCFlux.boundaryField()[patch().index()];
             // vectorField sumDiffFluxBound = sumDiffFlux.boundaryField()[patch().index()];
 
             const fvMesh& mesh = patch().boundaryMesh().mesh();
             const surfaceVectorField& Sf = mesh.Sf();
             vectorField SfBound = Sf.boundaryField()[this->patch().index()];
+            scalarField jCFluxBound = jCFlux.boundaryField()[patch().index()];
+
 
             // scalarField sumDiffFluxFaceBound = sumDiffFluxBound & SfBound;
             
             // scalarField alphaGBound = 1 - alphaS.boundaryField()[patch().index()] - alphaL.boundaryField()[patch().index()];
             scalarField K1Bound = rhoGBound * permBound * patch().deltaCoeffs();
             scalarField TInf = TBound;
-            scalarField jCTok = jCBound & SfBound / mag(SfBound);
+            // scalarField jCTok = jCBound & SfBound / mag(SfBound);
+            scalarField jCTok = jCFluxBound / mag(SfBound);
 
             // scalar TRef = 300;
 

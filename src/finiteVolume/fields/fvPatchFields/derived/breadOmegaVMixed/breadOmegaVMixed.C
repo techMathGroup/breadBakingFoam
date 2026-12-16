@@ -268,7 +268,8 @@ void Foam::breadOmegaVMixedFvPatchScalarField::evaluate(const Pstream::commsType
             const volScalarField& rhoG = this->db().objectRegistry::lookupObject<volScalarField>("rhoG");
             // const volScalarField& omegaV = this->db().objectRegistry::lookupObject<volScalarField>("omegaV");
             const volScalarField& pG = this->db().objectRegistry::lookupObject<volScalarField>("pG");
-            const volVectorField jC = this->db().objectRegistry::lookupObject<volVectorField>("jC");
+            // const volVectorField jC = this->db().objectRegistry::lookupObject<volVectorField>("jC");
+            const surfaceScalarField jCFlux = this->db().objectRegistry::lookupObject<surfaceScalarField>("jCFlux");
 
             scalarField rhoGBound = rhoG.boundaryField()[this->patch().index()];
             scalarField permBound = perm.boundaryField()[this->patch().index()];
@@ -277,7 +278,8 @@ void Foam::breadOmegaVMixedFvPatchScalarField::evaluate(const Pstream::commsType
             const scalarField& omegaVBound = *this;
             scalarField pGBound = pG.boundaryField()[this->patch().index()];
             scalarField pGCell = pG.boundaryField()[this->patch().index()].patchInternalField();
-            vectorField jCBound = jC.boundaryField()[patch().index()];
+            // vectorField jCBound = jC.boundaryField()[patch().index()];
+            scalarField jCFluxBound = jCFlux.boundaryField()[patch().index()];
 
             const fvMesh& mesh = patch().boundaryMesh().mesh();
             const surfaceVectorField& Sf = mesh.Sf();
@@ -285,7 +287,8 @@ void Foam::breadOmegaVMixedFvPatchScalarField::evaluate(const Pstream::commsType
                     
             scalarField K1Bound = rhoGBound * permBound * this->patch().deltaCoeffs();
             scalarField K2Bound = rhoGBound * DEffBound * this->patch().deltaCoeffs();
-            scalarField jCTok = jCBound & SfBound / mag(SfBound);
+            // scalarField jCTok = jCBound & SfBound / mag(SfBound);
+            scalarField jCTok = jCFluxBound / mag(SfBound);
 
 
             // Info << "max DEffBound" << max(DEffBound)<<endl;
@@ -296,7 +299,7 @@ void Foam::breadOmegaVMixedFvPatchScalarField::evaluate(const Pstream::commsType
 
             scalarField f = 1.0 - K2Bound / denominator;
             // scalarField a = (kM_ * rhoGBound * omegaVInfTable_(t)) / denominator;
-            scalarField a = (kM_ * omegaVInfTable_(t) + jCTok) / denominator;
+            scalarField a = (kM_ * omegaVInfTable_(t) + jCTok * omegaVBound) / denominator;
 
             // Info << "max K2Bound" << max(mag(K2Bound))<<endl;
             // Info << "max kM_ * rhoGBound" << max(mag(kM_ * rhoGBound))<<endl;
