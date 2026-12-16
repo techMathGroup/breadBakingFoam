@@ -43,24 +43,24 @@ boundaryField
         valueFraction   uniform 0;
         value           uniform 1e5;
         // type zeroGradient;
-        // type fixedValue;
-        // value $internalField;
+        type fixedValue;
+        value $internalField;
         // type calculated;
 	}
 
     "(bottom)"
     // "(bottom|sides|sidesOur|topOur|bottomOur)"
     {
-        type breadPGMixed;
-        kM              1e-7;   // -- mass transfer coefficient
-        pGInf            1e5;   // -- oven temperature
+        // type breadPGMixed;
+        // kM              1e-16;   // -- mass transfer coefficient
+        // pGInf            1e5;   // -- oven temperature
 
-        // -- mixed BC mandatory entires
-        refValue        uniform 1e5;
-        refGradient     uniform 0;
-        valueFraction   uniform 0;
-        value           uniform 1e5;
-        // type zeroGradient;
+        // // -- mixed BC mandatory entires
+        // refValue        uniform 1e5;
+        // refGradient     uniform 0;
+        // valueFraction   uniform 0;
+        // value           uniform 1e5;
+        type zeroGradient;
         // type fixedValue;
         // value $internalField;
         // type calculated;

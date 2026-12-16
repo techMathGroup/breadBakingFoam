@@ -16,7 +16,7 @@ FoamFile
 
 dimensions      [0 0 0 0 0 0 0];
 
-internalField   uniform 0.8;
+internalField   uniform 0.95;
 // internalField   uniform 0.02;
 
 boundaryField
@@ -37,15 +37,15 @@ boundaryField
         refValue        uniform 1e-3;
         refGradient     uniform 0;
         valueFraction   uniform 0;
-        value           uniform 0.8;
+        value           uniform 0.95;
         omegaVInfTableDict   
         {
             file "$FOAM_CASE/constant/omegaCInfTable";
             outOfBounds warn;
         }
         DFieldName       DEffcM;
-        // type fixedValue;
-        // value uniform 1e-3;
+        type fixedValue;
+        value uniform 0.0064;
         // type zeroGradient;
 
         // type breadOmegaVGrad;

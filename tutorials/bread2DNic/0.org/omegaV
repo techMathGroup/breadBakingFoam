@@ -44,8 +44,8 @@ boundaryField
             outOfBounds warn;
         }
         DFieldName       DEffvM;
-        // type fixedValue;
-        // value $internalField;
+        type fixedValue;
+        value uniform 0.00039;
         // type zeroGradient;
 
         // type breadOmegaVGrad;

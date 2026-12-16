@@ -54,10 +54,10 @@ gradSchemes
 divSchemes
 {
     // default                             Gauss linear;
-    default                              none;
+    default                             Gauss linear;
     div((J*T((sigma&Finv.T()))))        Gauss linear;
-    div(jGFlux,omegaC)                  Gauss SFCD jGFlux;
-    div(jGFlux,omegaV)                  Gauss SFCD jGFlux;
+    // div(jGFlux,omegaC)                  Gauss vanLeer jGFlux;
+    // div(jGFlux,omegaV)                  Gauss vanLeer jGFlux;
     // grad(omegaAir)          
     // div(jGFlux,omegaC)                   Gauss upwind jGFlux;
     // div(jGFlux,omegaV)                   Gauss upwind jGFlux;
@@ -96,30 +96,33 @@ laplacianSchemes
 
 interpolationSchemes
 {
-    default             none;
-    interpolate(impK)   linear;
-    interpolate(jC) upwind jCFlux;    
-    permIntrp SFCD jGFlux;    
-    DEffcInterp linear;    
-    interpolate(omegaC) linear;
-    interpolate(omegaV) linear;
+    // default             none;
+    default             linear;
+    // interpolate(impK)   linear;
+    // interpolate(jC) upwind jCFlux;    
+    // permIntrp upwind jGFlux;    
+    // // permIntrp linear;    
+    // DEffcInterp linear;    
+    // interpolate(omegaC) linear;
+    // interpolate(omegaV) linear;
 
-    dotInterpolate(((S&interpolate(((J*Finv)&jDCTilda)))-(((S&interpolate(((J*Finv)&jDCTilda)))&(S|magSf))*(S|magSf))),grad(omegaC))    linear; // WHERE???? BC??
-    dotInterpolate(((S&interpolate(((J*Finv)&jDVTilda)))-(((S&interpolate(((J*Finv)&jDVTilda)))&(S|magSf))*(S|magSf))),grad(omegaV))    linear; 
+    // dotInterpolate(((S&interpolate(((J*Finv)&jDCTilda)))-(((S&interpolate(((J*Finv)&jDCTilda)))&(S|magSf))*(S|magSf))),grad(omegaC))    linear; // WHERE???? BC??
+    // dotInterpolate(((S&interpolate(((J*Finv)&jDVTilda)))-(((S&interpolate(((J*Finv)&jDVTilda)))&(S|magSf))*(S|magSf))),grad(omegaV))    linear; 
 
-    dotInterpolate(((S&interpolate(((J*Finv)&jGTilda)))-(((S&interpolate(((J*Finv)&jGTilda)))&(S|magSf))*(S|magSf))),grad(pG))  linear; // intrp in BC
+    // dotInterpolate(((S&interpolate(((J*Finv)&jGTilda)))-(((S&interpolate(((J*Finv)&jGTilda)))&(S|magSf))*(S|magSf))),grad(pG))  linear; // intrp in BC
 
-    interpolate((J*(Finv&(-dKoeffLucas*(Finv.T()&grad(awPSat)))))) linear;
-    dotInterpolate(((S&interpolate((((rho*dummyD)*J)*(Finv&Finv.T()))))-(((S&interpolate((((rho*dummyD)*J)*(Finv&Finv.T()))))&(S|magSf))*(S|magSf))),grad(moisture)) linear;
-    dotInterpolate(((S&interpolate((((rho*((DclWl*0.1)|2.4))*J)*(Finv&Finv.T()))))-(((S&interpolate((((rho*((DclWl*0.1)|2.4))*J)*(Finv&Finv.T()))))&(S|magSf))*(S|magSf))),grad(XCO2InL)) linear;
-    dotInterpolate(((S&interpolate((((lambdaEff*J)*Finv)&Finv.T())))-(((S&interpolate((((lambdaEff*J)*Finv)&Finv.T())))&(S|magSf))*(S|magSf))),grad(T)) linear;
+    // interpolate((J*(Finv&(-dKoeffLucas*(Finv.T()&grad(awPSat)))))) linear;
+    // dotInterpolate(((S&interpolate((((rho*dummyD)*J)*(Finv&Finv.T()))))-(((S&interpolate((((rho*dummyD)*J)*(Finv&Finv.T()))))&(S|magSf))*(S|magSf))),grad(moisture)) linear;
+    // dotInterpolate(((S&interpolate((((rho*((DclWl*0.1)|2.4))*J)*(Finv&Finv.T()))))-(((S&interpolate((((rho*((DclWl*0.1)|2.4))*J)*(Finv&Finv.T()))))&(S|magSf))*(S|magSf))),grad(XCO2InL)) linear;
+    // dotInterpolate(((S&interpolate((((lambdaEff*J)*Finv)&Finv.T())))-(((S&interpolate((((lambdaEff*J)*Finv)&Finv.T())))&(S|magSf))*(S|magSf))),grad(T)) linear;
 
-    dotInterpolate(((S&interpolate(((J*omegaAir)*(Finv&jDATilda))))-(((S&interpolate(((J*omegaAir)*(Finv&jDATilda))))&(S|magSf))*(S|magSf))),grad(omegaAir)) linear;
-    dotInterpolate(((S&interpolate(((J*omegaC)*(Finv&jDCTilda))))-(((S&interpolate(((J*omegaC)*(Finv&jDCTilda))))&(S|magSf))*(S|magSf))),grad(omegaC)) linear;
-    dotInterpolate(((S&interpolate(((J*omegaV)*(Finv&jDVTilda))))-(((S&interpolate(((J*omegaV)*(Finv&jDVTilda))))&(S|magSf))*(S|magSf))),grad(omegaV)) linear;
-    dotInterpolate(((S&interpolate((((3*J)*omegaAir)*(Finv&jDATilda))))-(((S&interpolate((((3*J)*omegaAir)*(Finv&jDATilda))))&(S|magSf))*(S|magSf))),grad(omegaAir)) linear;
-    dotInterpolate(((S&interpolate((((3*J)*omegaC)*(Finv&jDCTilda))))-(((S&interpolate((((3*J)*omegaC)*(Finv&jDCTilda))))&(S|magSf))*(S|magSf))),grad(omegaC)) linear;
-    dotInterpolate(((S&interpolate((((3*J)*omegaV)*(Finv&jDVTilda))))-(((S&interpolate((((3*J)*omegaV)*(Finv&jDVTilda))))&(S|magSf))*(S|magSf))),grad(omegaV)) linear;
+    // dotInterpolate(((S&interpolate(((J*omegaAir)*(Finv&jDATilda))))-(((S&interpolate(((J*omegaAir)*(Finv&jDATilda))))&(S|magSf))*(S|magSf))),grad(omegaAir)) linear;
+    // dotInterpolate(((S&interpolate(((J*omegaC)*(Finv&jDCTilda))))-(((S&interpolate(((J*omegaC)*(Finv&jDCTilda))))&(S|magSf))*(S|magSf))),grad(omegaC)) linear;
+    // dotInterpolate(((S&interpolate(((J*omegaV)*(Finv&jDVTilda))))-(((S&interpolate(((J*omegaV)*(Finv&jDVTilda))))&(S|magSf))*(S|magSf))),grad(omegaV)) linear;
+    // dotInterpolate(((S&interpolate((((3*J)*omegaAir)*(Finv&jDATilda))))-(((S&interpolate((((3*J)*omegaAir)*(Finv&jDATilda))))&(S|magSf))*(S|magSf))),grad(omegaAir)) linear;
+    // dotInterpolate(((S&interpolate((((3*J)*omegaC)*(Finv&jDCTilda))))-(((S&interpolate((((3*J)*omegaC)*(Finv&jDCTilda))))&(S|magSf))*(S|magSf))),grad(omegaC)) linear;
+    // dotInterpolate(((S&interpolate((((3*J)*omegaV)*(Finv&jDVTilda))))-(((S&interpolate((((3*J)*omegaV)*(Finv&jDVTilda))))&(S|magSf))*(S|magSf))),grad(omegaV)) linear;
+    // dotInterpolate(((S&interpolate((((rho*((DclWl*0.1)|1))*J)*(Finv&Finv.T()))))-(((S&interpolate((((rho*((DclWl*0.1)|1))*J)*(Finv&Finv.T()))))&(S|magSf))*(S|magSf))),grad(XCO2InL)) linear;
 
     // default            upwind jLCorr;
     // interpolate((jVE*(Cp*(T-TRef)))) linear;
