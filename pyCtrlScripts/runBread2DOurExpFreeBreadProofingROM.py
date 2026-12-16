@@ -16,10 +16,13 @@ import matplotlib.pyplot as plt
 from expDict import *
 import os
 from compExpSimSingleGraphFromDat import saveFigPostProcess
+from prepareBakingCurve import createBakingCurve
 
-def runSim(outFolder, pars):
+def runSim(outFolder, pars, brLoc=".."):
+    TSet1, TSet2, tSet1, tSet2 = pars
+    # initTemp, lenInit, decayRate = pars
     # CASE FOLDERS==========================================================
-    baseCaseDir = '../ZZ_cases/afterProofing/' # -- base case for simulation
+    baseCaseDir = '%s/tutorials/breadAx2DOurExp/'%brLoc # -- base case for simulation
     # outFolder = '../ZZ_cases/01_breadAx2DOurExp3/'
     # expDir = os.path.join('..', 'Experiments2026') # -- when comparing experiments
 
@@ -38,14 +41,14 @@ def runSim(outFolder, pars):
 
     # DEFINE PARAMETERS=====================================================
     '''Geometry parameters'''
-    mSStep = 0.1e-2 # -- aproximate computational cell size
+    mSStep = 0.05e-2 # -- aproximate computational cell size
 
     # for expNum in range(len(experiments)): 
     for expNum in range(1): 
 
         '''Internal transport parameters'''
         DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
-        Dl = 6e-11  # -- liquid water difusivity in the dough
+        Dl = 5e-11  # -- liquid water difusivity in the dough
         tortOpen = 2.4   # -- tortuosity
         tortClosed = 70   # -- tortuosity (not used)
 
@@ -65,10 +68,12 @@ def runSim(outFolder, pars):
         CpL = 4200  # -- liquid phase
 
         # -- mass density for the individual phases
-        rhoS = 865
+        rhoS = 909
+        rhoS = 970
 
         # -- initial dough volumetric fraction
-        alphaD0 = 0.91 
+        alphaD0 = 0.87 
+        alphaD0 = 0.81 
         if not proofing:
             alphaD0 = 0.43
             rhoS = 1387
@@ -94,26 +99,30 @@ def runSim(outFolder, pars):
 
         nu = 0.14   # -- Poisson ratio
         E = 30000   # -- Youngs modulus (legacy -- not used) 
-        mu0Raw = 147   # kappa = 2*mu*nu/(1-2*nu)   
+        muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
         muV1Raw = 7400 
         bakedCoeff = 25
         tau1 = 1.6
+        bakedForTau = 20
+        bakedForSV = 1
+        TOpenG = 95
 
         '''Numerics and time control'''
         if proofing:
             timeProofing = 2400
         else:
-            timeProofing = 200
+            timeProofing = 2400
         timeStepProofing = 20 # -- computational time step for proofing
         timeStepSim = 0.5  # -- computational time step for deformable simulation
         timeStepSimNonDef = 0.5  # -- computational time step non-deformable simulation
         plusTime1 = 450 # -- how long to run with deformation 
-        plusTime2 = 750 # -- how long to run without deformation
+        # plusTime2 = tSet2 * 60 - 450 # -- how long to run without deformation
+        plusTime2 = 20 * 60 - 450 # -- how long to run without deformation
 
         writeInt = 30   # -- how often to write results
-        writeIntProofing = 200    # -- how often to write results during proofing
+        writeIntProofing = 2400    # -- how often to write results during proofing
         nIterProofing = 300  # -- number of iterations in each time step
-        nIterSim = 250  # -- number of iterations in each time step
+        nIterSim = 75  # -- number of iterations in each time step
         nIterSimNonDef = 50  # -- number of iterations in each time step
         dynSolver = 'breadBakingFoam'   # -- used solver
         # dynSolver = 'breadBakingFoamScratch'   # -- used solver
@@ -132,11 +141,11 @@ def runSim(outFolder, pars):
         omegaVRelax = 0.2
         omegaCRelax = 0.2
         pGRelax = 0.2
-        DRelax = 0.8
+        DRelax = 0.2
         TRelaxKyn = 0.2
 
         # -- non-deformation simulation
-        pGRelaxNonDef = 1
+        pGRelaxNonDef = 0.2
         omegaVRelaxNonDef = 0.2
         omegaCRelaxNonDef = 0.2
         TNonDef = 0.1
@@ -171,16 +180,15 @@ def runSim(outFolder, pars):
         dX, dY, dZ = dA, dA, dA                                  
         x0 = y0 = z0 = 0.0      
         grX = grY = grZ = "1.0"
-        kappa0Raw = 2*mu0Raw*nu/(1-2*nu)
+        lambdaInfRaw = 2*muInfRaw*nu/(1-2*nu)
         muV2Raw = 0
-        # kappaV1Raw = 2*muV1Raw*nu/(1-2*nu)
-        kappaV1Raw = 0
-        mu0Baked = mu0Raw * bakedCoeff
-        kappa0Baked = 2*mu0Baked*nu/(1-2*nu)
+        lambdaVRaw = 2*muV1Raw*nu/(1-2*nu)
+        # lambdaVRaw = 0
+        muInfBaked = muInfRaw * bakedCoeff
+        lambdaInfBaked = 2*muInfBaked*nu/(1-2*nu)
         tau2 = 1
         tGelat = 65
         tau0 = 10
-        node = "kraken-x3"
 
         # -- prepare blockMeshDict using luckas python class
         if prepBlockMesh:   
@@ -222,15 +230,27 @@ def runSim(outFolder, pars):
         # -- get the external temperature
         # cleanDataInRange = loadDataFrame(expDir, experiments[expNum])
         # bakingCurve = getTemps(cleanDataInRange, 4)
-        bakingCurve = np.array([[0, 200], [10000, 200]])
+        bakingCurve = np.array(
+            [
+                [0.001, TSet1],
+                [tSet1, TSet1],
+                [tSet1 + 0.1, TSet2],
+                [50, TSet2]
+            ]
+        )
+        
+        # bakingCurve = np.array(createBakingCurve(pars)).T
 
+        # bakingCurve = np.array([[0, 200], [10000, 200]])
+
+        print(bakingCurve)
         # -- change external temperature
         with open(os.path.join(baseCase.dir, "constant", "TInfTable"), "w") as fl:
             fl.writelines("(\n")
             # if not nonDeform:
             fl.writelines("\t(0\t%f)\n"%TProofing)
             fl.writelines("\t(%d\t%f)\n"%(timeProofing, TProofing))
-            bakingCurve[:, 1] = TTop
+            # bakingCurve[:, 1] = TTop
             for i in range(bakingCurve.shape[0]):
                 # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1]))
                 fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1] + 273.15))
@@ -244,7 +264,7 @@ def runSim(outFolder, pars):
             # if not nonDeform:
             fl.writelines("\t(0\t%f)\n"%TProofing)
             fl.writelines("\t(%d\t%f)\n"%(timeProofing, TProofing))
-            bakingCurve[:, 1] = TBottom
+            # bakingCurve[:, 1] = TBottom
             for i in range(bakingCurve.shape[0]):
                 # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1]))
                 # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, 10 + bakingCurve[i,1] + 273.15))
@@ -263,6 +283,7 @@ def runSim(outFolder, pars):
                 ['constant/transportProperties', 'tortOpen', str(tortOpen), ''],
                 ['constant/transportProperties', 'tortClosed', str(tortClosed), ''],
                 ['constant/transportProperties', 'alphaD0', str(alphaD0), ''],
+                ['constant/transportProperties', 'TOpenG', str(TOpenG), ''],
             ]
         )
 
@@ -297,7 +318,7 @@ def runSim(outFolder, pars):
                 # ['constant/reactiveProperties', 'alphaKept', str(alphaKept), 'gelatization']
             ]
         )
-                
+            
         # 5 system/controlDict
         baseCase.setParameters(
             [
@@ -326,14 +347,16 @@ def runSim(outFolder, pars):
             [
                 # ['constant/mechanicalProperties', 'nu', str(nu), 'bread'],
                 ['constant/mechanicalProperties', 'E', str(E), 'bread'],
-                ['constant/mechanicalProperties', 'mu0Raw', str(mu0Raw), 'bread'],
-                ['constant/mechanicalProperties', 'kappa0Raw', str(kappa0Raw), 'bread'],
+                ['constant/mechanicalProperties', 'muInfRaw', str(muInfRaw), 'bread'],
+                ['constant/mechanicalProperties', 'lambdaInfRaw', str(lambdaInfRaw), 'bread'],
                 ['constant/mechanicalProperties', 'muV1Raw', str(muV1Raw), 'bread'],
                 ['constant/mechanicalProperties', 'muV2Raw', str(muV2Raw), 'bread'],
-                ['constant/mechanicalProperties', 'kappaVRaw', str(kappaV1Raw), 'bread'],
-                ['constant/mechanicalProperties', 'mu0Baked', str(mu0Baked), 'bread'],
-                ['constant/mechanicalProperties', 'kappa0Baked', str(kappa0Baked), 'bread'],
+                ['constant/mechanicalProperties', 'lambdaVRaw', str(lambdaVRaw), 'bread'],
+                ['constant/mechanicalProperties', 'muInfBaked', str(muInfBaked), 'bread'],
+                ['constant/mechanicalProperties', 'lambdaInfBaked', str(lambdaInfBaked), 'bread'],
                 ['constant/mechanicalProperties', 'tau1', str(tau1), 'bread'],
+                ['constant/mechanicalProperties', 'bakedForTau', str(bakedForTau), 'bread'],
+                ['constant/mechanicalProperties', 'bakedForSV', str(bakedForSV), 'bread'],
                 ['constant/mechanicalProperties', 'tau2', str(tau2), 'bread'],
                 ['constant/mechanicalProperties', 'tGelat', str(tGelat), 'bread'],
             ]
@@ -377,7 +400,8 @@ def runSim(outFolder, pars):
                     baseCase.runCommands(
                         [
                             'decomposePar > log.decomposePar',
-                            'srun -n%d --nodelist=%s %s -parallel > log.%s' %(nCores, node, dynSolver,dynSolver),
+                            # 'srun -n%d --nodelist=%s %s -parallel > log.%s' %(nCores, node, dynSolver,dynSolver),
+                            'srun -n%d %s -parallel > log.%s' %(nCores, dynSolver,dynSolver),
                         ]
                     )
                 else:
@@ -414,7 +438,8 @@ def runSim(outFolder, pars):
                     if runWithSlurm:
                         baseCase.runCommands(
                             [
-                                'srun -n%d --nodelist=%s %s -parallel > log.%s_2' %(nCores, node, dynSolver,dynSolver),
+                                # 'srun -n%d --nodelist=%s %s -parallel > log.%s_2' %(nCores, node, dynSolver,dynSolver),
+                                'srun -n%d %s -parallel > log.%s_2' %(nCores, dynSolver,dynSolver),
                             ]
                         )
                     else:
@@ -449,7 +474,8 @@ def runSim(outFolder, pars):
                     if runWithSlurm:
                         baseCase.runCommands(
                             [
-                                'srun -n%d --nodelist=%s %s -parallel > log.%s_3' %(nCores, node, dynSolver,dynSolver),
+                                # 'srun -n%d --nodelist=%s %s -parallel > log.%s_3' %(nCores, node, dynSolver,dynSolver),
+                                'srun -n%d %s -parallel > log.%s_3' %(nCores, dynSolver,dynSolver),
                             ]
                         )
                     else:
@@ -494,10 +520,10 @@ def runSim(outFolder, pars):
                     baseCase.runCommands(
                         [
                             'rm -rf processor*/0',
-                            'srun -n%d --nodelist=%s postProcess -parallel -func "probeOur" -dict system/probeOur > log.postProcess'%(nCores, node),
-                            'srun -n%d --nodelist=%s TLFProbe -parallel -point "(1e-3 1e-3 0)" > log.TPoint6'%(nCores, node),
-                            'srun -n%d --nodelist=%s intMoisture -parallel > log.intMoisture'%(nCores, node),
-                            'srun -n%d --nodelist=%s getBoundPoints -parallel > log.getBoundPoints'%(nCores, node),
+                            'srun -n%d  postProcess -parallel -func "probeOur" -dict system/probeOur > log.postProcess'%(nCores),
+                            'srun -n%d  TLFProbe -parallel -point "(1e-3 1e-3 0)" > log.TPoint6'%(nCores),
+                            'srun -n%d  intMoisture -parallel > log.intMoisture'%(nCores),
+                            'srun -n%d  getBoundPoints -parallel > log.getBoundPoints'%(nCores),
                         ]
                     )
                 else:
@@ -519,7 +545,7 @@ def runSim(outFolder, pars):
                     if runWithSlurm:
                         baseCase.runCommands(
                             [
-                                'srun -n%d --nodelist=%s TLFProbe  -parallel -point "(%.5g %.5g %.5g)" > log.TPoint%d' %(nCores, node, probesCorr[0], probesCorr[1], probesCorr[2], i+1),
+                                'srun -n%d  TLFProbe  -parallel -point "(%.5g %.5g %.5g)" > log.TPoint%d' %(nCores, probesCorr[0], probesCorr[1], probesCorr[2], i+1),
                             ]
                         )
                     else:
@@ -541,4 +567,11 @@ def runSim(outFolder, pars):
             np.savetxt(os.path.join(baseCase.dir, 'Shape/D_values_%d_sorted.dat' % timeProofing), shapeBef, header='x\ty\tz', comments='')
             np.savetxt(os.path.join(baseCase.dir, 'Shape/D_values_%d_sorted.dat' % latestTime), shapeAft, header='x\ty\tz', comments='')
 
-            saveFigPostProcess(timeProofing, outFolder)
+            saveFigPostProcess(timeProofing, outFolder, latestTime=latestTime)
+
+pars = 205, 195, 9, 20
+runSim("../ZZ_cases/01_ROM/TSet1_%g_TSet2_%g_tSet1_%g/" % (pars[0], pars[1], pars[2]), pars)
+
+# pars = 215, 5, 30
+# pars = 200, 5, 0
+# runSim("../ZZ_cases/02_ROM/initTemp_%g_lenInit_%g_decayRate_%g/" % (pars[0], pars[1], pars[2]), pars)

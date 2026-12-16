@@ -38,15 +38,15 @@ timeStepKynuti = 5
 
 # DEFINE PARAMETERS=====================================================
 '''Geometry parameters'''
-mSStep = 0.1e-2 # -- aproximate computational cell size
+mSStep = 0.05e-2 # -- aproximate computational cell size
 rLoaf = 3.6e-2  # -- loaf radius                
 hLoaf = 3.5e-2  # -- loaf height
 arcL = 0.008    # -- length of the arc at the side of the bread   
 
 '''Internal transport parameters'''
 DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
-Dl = 5e-12  # -- liquid water difusivity in the dough
-tortOpen = 2.4   # -- tortuosity
+Dl = 1.6e-9  # -- liquid water difusivity in the dough
+tortOpen = 1   # -- tortuosity
 tortClosed = 70   # -- tortuosity
 
 # -- heat conductivity of the dough material with porosity 0, i.e. the 
@@ -58,8 +58,12 @@ lambdaS = 0.42
 # gasPermeabilityRaw = 1.3e-14
 # gasPermeabilityRaw = 3.7e-14
 gasPermeabilityRaw = 4.5e-14
+gasPermeabilityRaw = 1e-14
+gasPermeabilityRaw = 0.5e-14
+gasPermeabilityRaw = 0.4e-14
+# gasPermeabilityRaw = 1e-14
 # gasPermeabilityRaw = 2e-14
-gasPermeabilityBaked = 1e-11
+gasPermeabilityBaked = 0.5e-11
 
 # -- heat capacities for the individual phases
 CpS = 1130   # -- solid phase
@@ -76,8 +80,8 @@ alphaD0 = 0.39
 
 '''Evaporation and CO2 generation parameters'''
 # -- evaporation / condensation coeficient in Hertz-Knudsen equation
-kMPCOpen = 0.01
-kMPCClosed = 0.01
+kMPCOpen = 1
+kMPCClosed = kMPCOpen
 
 # -- parameters for Oswin model (https://doi.org/10.1016/0260-8774(91)90020-S) (legacy -- not used)
 evCoef1 = -0.0071
@@ -99,39 +103,42 @@ withDeformation = 1 # -- turn on (1) /off (0) deformation
 # withDeformation = 0 # -- turn on (1) /off (0) deformation
 nu = 0.14   # -- Poisson ratio
 E = 30000   # -- Youngs modulus
-muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
-muV1Raw = 7400 
-bakedCoeff = 25
-tau1 = 1.6
-bakedForTau = 20
+muInfRaw = 250   # kappa = 2*mu*nu/(1-2*nu)   
+muV1Raw = 50000 
+etaRef = 15000
+# muV1Raw = 12000 
+bakedCoeff = 14
+tau1 = 3.4
+bakedForTau = 10
 bakedForSV = 1
-TOpenG = 95
+TOpenG = 65
 
 
 '''Numerics'''
 timeStep = 0.25    # -- computational time step
+# timeStep = 1    # -- computational time step
 plusTime1 = 900 # -- how long to run with deformation
 plusTime2 = 0 # -- how long to run without deformation
-writeInt = 10   # -- how often to write results
-nIter = 20  # -- number of iterations in each time step
+writeInt = 20   # -- how often to write results
+nIter = 500  # -- number of iterations in each time step
 dynSolver = 'breadBakingFoam'   # -- used solver
-nCores = 4 # -- number of cores to run the simulation
+nCores = 8 # -- number of cores to run the simulation
 
-TRelaxAfter = 0.3
+TRelaxAfter = 1
 
 # -- relaxation factors
-DRelax = 0.4
+DRelax = 1
 DFinalRelax = 1
 
 '''Boundary conditions'''
 kG = 0.01   # -- external mass transfer coeficient
-alphaG = 10 # -- external heat transfer coeficient 
+alphaG = 20 # -- external heat transfer coeficient 
 
 '''Post-processing'''
 fig, axs = plt.subplots(4, 1, figsize=(9, 21))  # figure with plots
 
 # outFolder = '../ZZ_cases/00_breads/x4_008_newTau_tau_%g_Dl_%g_kOp_%g_kCl_%g_torOp_%g_torCl_%g_lambdaS_%g_R0_%g_perm_%g/'%(tau1, Dl, kMPCOpen, kMPCClosed, tortOpen, tortClosed, lambdaS, R0, gasPermeabilityRaw)
-
+outFolder = '../ZZ_cases/00_breads/69_satCO2_mois08_LEta_alphaG20_lowPerm_Def_pGFV_ref_TESTGen_mSStep_%g_pGFlux_DL_%g_nIterAfter_10_nIterBak_%g_prevKin_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g/' %(mSStep, Dl, nIter, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw)
 
 # SCRIPT ITSELF (DO NOT EDIT)===========================================                       
 # -- create OpenFOAMCase object to change values in dictionaries
@@ -250,6 +257,7 @@ baseCase.setParameters(
         ['constant/mechanicalProperties', 'muInfRaw', str(muInfRaw), 'bread'],
         ['constant/mechanicalProperties', 'lambdaInfRaw', str(lambdaInfRaw), 'bread'],
         ['constant/mechanicalProperties', 'muV1Raw', str(muV1Raw), 'bread'],
+        ['constant/mechanicalProperties', 'etaRef', str(etaRef), 'bread'],
         ['constant/mechanicalProperties', 'muV2Raw', str(muV2Raw), 'bread'],
         ['constant/mechanicalProperties', 'lambdaVRaw', str(lambdaVRaw), 'bread'],
         ['constant/mechanicalProperties', 'muInfBaked', str(muInfBaked), 'bread'],

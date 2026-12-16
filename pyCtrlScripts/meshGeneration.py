@@ -100,7 +100,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 2
         # vertices
@@ -122,7 +122,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 3
         # vertices
@@ -147,7 +147,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
 
         #### 4
         # vertices
@@ -169,7 +169,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         
         #### 5
@@ -195,7 +195,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         fvMesh.addEdge("arc", block5.retEXEZ0(), [(bodyArc[0][0], bodyArc[0][1], z0-bodyArc[0][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block5.retEXEZE(), [(bodyArc[0][0], bodyArc[0][1], z0+bodyArc[0][1]/yMax*dZ)])
         
@@ -223,7 +223,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         fvMesh.addEdge("arc", block6.retEXEZ0(), [(bodyArc[1][0], bodyArc[1][1], z0-bodyArc[1][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block6.retEXEZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
         # fvMesh.addEdge("arc", block6.retEY0ZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
@@ -252,7 +252,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 8
         # vertices
@@ -275,7 +275,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 9
         # vertices
@@ -298,7 +298,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         fvMesh.addEdge("arc", block9.retEYEZ0(), [(bodyArc[3][0], bodyArc[3][1], z0-bodyArc[3][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block9.retEYEZE(), [(bodyArc[3][0], bodyArc[3][1], z0+bodyArc[3][1]/yMax*dZ)])
     
@@ -323,7 +323,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         fvMesh.addEdge("arc", block10.retEYEZ0(), [(bodyArc[2][0], bodyArc[2][1], z0-bodyArc[2][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block10.retEYEZE(), [(bodyArc[2][0], bodyArc[2][1], z0+bodyArc[2][1]/yMax*dZ)])
@@ -349,7 +349,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         bottom = list()
         bottom.append(block11.retFYZ0())
@@ -925,7 +925,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 2
         # vertices
@@ -947,7 +947,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 3
         # vertices
@@ -972,7 +972,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
 
         #### 4
         # vertices
@@ -994,7 +994,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         
         #### 5
@@ -1020,7 +1020,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         fvMesh.addEdge("arc", block5.retEXEZ0(), [(bodyArc[0][0], bodyArc[0][1], z0-bodyArc[0][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block5.retEXEZE(), [(bodyArc[0][0], bodyArc[0][1], z0+bodyArc[0][1]/yMax*dZ)])
         
@@ -1048,7 +1048,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         fvMesh.addEdge("arc", block6.retEXEZ0(), [(bodyArc[1][0], bodyArc[1][1], z0-bodyArc[1][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block6.retEXEZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
         # fvMesh.addEdge("arc", block6.retEY0ZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
@@ -1077,7 +1077,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 8
         # vertices
@@ -1100,7 +1100,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         #### 9
         # vertices
@@ -1123,7 +1123,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         fvMesh.addEdge("arc", block9.retEYEZ0(), [(bodyArc[3][0], bodyArc[3][1], z0-bodyArc[3][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block9.retEYEZE(), [(bodyArc[3][0], bodyArc[3][1], z0+bodyArc[3][1]/yMax*dZ)])
     
@@ -1148,7 +1148,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         fvMesh.addEdge("arc", block10.retEYEZ0(), [(bodyArc[2][0], bodyArc[2][1], z0-bodyArc[2][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block10.retEYEZE(), [(bodyArc[2][0], bodyArc[2][1], z0+bodyArc[2][1]/yMax*dZ)])
@@ -1174,7 +1174,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread1")
+        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
         
         bottom = list()
         bottom.append(block11.retFYZ0())
@@ -1301,7 +1301,7 @@ def prep2DMeshSphereOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX
         if area2 <= 0:
             raise ValueError('Corners of the block are not ordered counter-clockwise: %s' % str(poly))
         vertices = [proj(p, -1) for p in poly] + [proj(p, 1) for p in poly]
-        return fvMesh.addBlock(vertices, [], nCells, grading, name = "bread1")
+        return fvMesh.addBlock(vertices, [], nCells, grading, name = "bread")
 
     def addWallEdge(blk, pts):
         """ -- prescribes the free surface (edge between the 3rd and 4th vertex) in both wedge planes """
@@ -1414,8 +1414,9 @@ def prep2DMeshSphereOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX
 
 
 def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase,
-                            coreFX=0.55, coreFY=0.45, splitAng=45, grWall="0.2", nPointsForEdge=40,
-                            aspect=1.0, dz=None):
+                            coreFX=0.55, coreFY=0.45, splitAng=45, grWall="0.05", nPointsForEdge=40,
+                            aspect=1.0, dz=None, supTh=None, supExt=None, nSup=6, grSup="5.0",
+                            supPatch="mould", supCutType="patch", supName="mould"):
     """
     Four block O-grid plane mesh of a cylindrical dough (cross-section of an
     infinitely long cylinder).
@@ -1455,14 +1456,59 @@ def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, g
             |        |     core     |          |   y = 0 -> axis of symmetry
             --------------------------------------
 
+    Mould support
+    -------------
+    When supTh is given, two further hexahedra of a mould support are wrapped
+    around the crust on the right hand side of the mesh, one over every block
+    face the crust has there,
+
+        crust arc    0 <= t <= splitAng    -> block supEnd, nCore   cells along it,
+        crust arc splitAng <= t <= 90      -> block supMid, nTan/2  cells along it,
+
+    closed by a curve running parallel to the crust,
+
+        outer(t) = ((aX + supExt)*cos(t), (aR + supTh)*sin(t)),   0 <= t <= 90 deg,
+
+    and by the piece of the line of symmetry between x = aX and x = aX + supExt.
+    The support is supTh thick above the crown of the dough and supExt thick
+    where it meets the line of symmetry; for aspect = 1 and supExt = supTh the
+    outer boundary is a concentric circle and the thickness is constant.
+
+    The block supMid meets only a half of the face the mid block has on the
+    surface and blockMesh knows no hanging nodes, so the core and the mid block
+    are split in the plane x = 0 as soon as the support is meshed -- six blocks
+    of dough instead of four, with the outline of the dough, the distribution of
+    the cells on the crust and the mesh of the dough itself unchanged. Without a
+    support (supTh = None, the default) the mesh is written as before.
+
+    The support is bonded to the dough. A face shared by two blocks becomes an
+    internal face of the mesh whatever the patches say about it -- blockMesh stops
+    on such a face with "Trying to specify a boundary face ... which is either an
+    internal face or already belongs to the same patch" -- so the crust the support
+    covers disappears inside the mesh, the patch sides keeps only the free surface
+    of the dough, and dough and support form one connected region of cells with the
+    support in a cellZone of its own. The boundary conditions of the crust under
+    the support are gone with it, which is what a mould in contact with the dough
+    means. To keep them, the support would have to be meshed as a region of its
+    own, the interface between the two regions then carrying a coupling.
+
     Patches
     -------
-    sides      -- the free surface of the dough (the circumference),
-    symmetryP  -- the line of symmetry y = 0 (type symmetry),
-    wedgeZ0    -- the plane of the mesh closer to z0, type empty,
-    wedgeZE    -- the plane of the mesh further from z0, type empty,
+    sides       -- the free surface of the dough, the part of the circumference
+                   which the support does not cover,
+    symmetryP   -- the line of symmetry y = 0 (type symmetry), from x = -aX up to
+                   x = aX + supExt, so that the underside of the support lies on
+                   it too,
+    mouldOuter  -- the outer boundary of the support, facing the surroundings,
+    mouldCut    -- the cut of the support above the centre of the dough, where
+                   the mesh of the support ends, type symmetry by default, as if
+                   the support continued on the left hand side,
+    wedgeZ0     -- the plane of the mesh closer to z0, type empty,
+    wedgeZE     -- the plane of the mesh further from z0, type empty,
     where the names of the empty planes are kept from the wedge cases because
-    the base case dictionaries (0.org/*) already expect them.
+    the base case dictionaries (0.org/*) already expect them. The patches of the
+    support are named after the prefix supPatch and are meshed only with a
+    support; every field in 0.org/* has to get an entry for them.
 
     Parameters
     ----------
@@ -1475,6 +1521,18 @@ def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, g
     nPointsForEdge : number of points of the polyLines describing the surface
     aspect      : ratio aX/aR of the semi-axes of the cross-section
     dz          : [m] thickness of the plane mesh, one cell, dZ by default
+    supTh       : [m] thickness of the mould support above the crown of the dough,
+                  no support is meshed when None (the default)
+    supExt      : [m] how far the support reaches along the line y = 0 beyond the
+                  dough, supTh by default
+    nSup        : number of cells across the support
+    grSup       : grading across the support, the first cell of the block lying on
+                  the crust (grSup > 1 grows the cells away from the crust)
+    supPatch    : prefix naming the patches of the support, "mould" giving
+                  mouldOuter and mouldCut
+    supCutType  : type of the patch closing the support above the centre
+    supName     : name of the blocks of the support, giving them a cellZone of
+                  their own, so that they can be selected by topoSet
     """
     fvMesh = mesh()                                             # -- create mesh
     nCZ = 1                                                     # -- plane mesh
@@ -1494,14 +1552,40 @@ def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, g
     cx = coreFX*aX                                              # -- half width of the central block
     cy = coreFY*aR                                              # -- height of the central block
 
+    # -- mould support of the dough, meshed only when its thickness is given
+    withSup = (supTh is not None) and (float(supTh) > 0)
+    if withSup:
+        supTh  = float(supTh)                                   # -- thickness of the support above the crown
+        if supExt is None:
+            supExt = supTh                                      # -- reach of the support along the line y = 0
+        else:
+            supExt = float(supExt)
+        if supExt <= 0:
+            raise ValueError('The support must reach beyond the dough along the line y = 0.')
+    else:
+        supTh = supExt = 0.0
+
+    def clean(c):
+        """ -- zeroes the residue of the trigonometry, so that the crown of the dough lies exactly on x = 0 """
+        return 0.0 if abs(c) < 1e-12 else c
+
     def surfPt(tDeg):
         """ -- point on the free surface given by the polar angle tDeg """
         t = math.radians(tDeg)
-        return [aX*math.cos(t), aR*math.sin(t)]
+        return [clean(aX*math.cos(t)), clean(aR*math.sin(t))]
 
     def arcPts(t0, t1):
         """ -- points on the free surface between the angles t0 and t1 """
         return [surfPt(t) for t in np.linspace(t0, t1, int(nPointsForEdge))]
+
+    def outerPt(tDeg):
+        """ -- point on the outer boundary of the support given by the polar angle tDeg """
+        t = math.radians(tDeg)
+        return [clean((aX + supExt)*math.cos(t)), clean((aR + supTh)*math.sin(t))]
+
+    def outerArcPts(t0, t1):
+        """ -- points on the outer boundary of the support between the angles t0 and t1 """
+        return [outerPt(t) for t in np.linspace(t0, t1, int(nPointsForEdge))]
 
     def arcLen(t0, t1):
         """ -- length of the free surface between the angles t0 and t1 """
@@ -1513,25 +1597,33 @@ def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, g
         """ -- extrusion of a 2D point into the plane closer (side = -1) or further (side = 1) from z0 """
         return [p[0], p[1], z0 + side*0.5*dz]
 
-    def addBlock2D(poly, nCells, grading):
+    def addBlock2D(poly, nCells, grading, blkName = "bread"):
         """ -- extrusion of a 2D polygon (counter-clockwise) into a block of the plane mesh """
         area2 = sum(poly[i][0]*poly[(i+1) % 4][1] - poly[(i+1) % 4][0]*poly[i][1]
                     for i in range(4))
         if area2 <= 0:
             raise ValueError('Corners of the block are not ordered counter-clockwise: %s' % str(poly))
         vertices = [proj(p, -1) for p in poly] + [proj(p, 1) for p in poly]
-        return fvMesh.addBlock(vertices, [], nCells, grading, name = "bread1")
+        return fvMesh.addBlock(vertices, [], nCells, grading, name = blkName)
 
     def addWallEdge(blk, pts):
-        """ -- prescribes the free surface (edge between the 3rd and 4th vertex) in both planes """
+        """ -- prescribes the free surface (edge between the 3rd and 4th vertex) in both planes,
+               shared by all the blocks sitting on it, so that it is prescribed only once """
         fvMesh.addEdge("polyLine", [blk.indices[2], blk.indices[3]], [proj(p, -1) for p in pts])
         fvMesh.addEdge("polyLine", [blk.indices[6], blk.indices[7]], [proj(p,  1) for p in pts])
+
+    def addOuterEdge(blk, pts):
+        """ -- prescribes the outer boundary of the support (edge between the 2nd and 3rd vertex)
+               in both planes """
+        fvMesh.addEdge("polyLine", [blk.indices[1], blk.indices[2]], [proj(p, -1) for p in pts])
+        fvMesh.addEdge("polyLine", [blk.indices[5], blk.indices[6]], [proj(p,  1) for p in pts])
 
     # -- corner points of the blocks
     pAxR = surfPt(0.0)                                          # -- surface crossing the line of symmetry, right end
     pAxL = surfPt(180.0)                                        # -- surface crossing the line of symmetry, left end
     pSurR = surfPt(splitAng)                                    # -- end of the mid block, right
     pSurL = surfPt(180 - splitAng)                              # -- end of the mid block, left
+    pTop  = surfPt(90.0)                                        # -- crown of the dough, where the support ends
     lAx = aX - cx                                               # -- length of the block face on the line of symmetry
     lSplR = math.hypot(pSurR[0] - cx, pSurR[1] - cy)             # -- length of the right split line
     lSplL = math.hypot(pSurL[0] + cx, pSurL[1] - cy)             # -- length of the left split line
@@ -1544,36 +1636,62 @@ def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, g
     nCore = int(round(0.5*(cy + 0.5*(arcLen(0, splitAng) + arcLen(180 - splitAng, 180)))/dY))  # -- along the central block
     nWall = int(round(0.5*((aR - cy) + 0.5*(lAx + 0.5*(lSplR + lSplL)))/dY))        # -- in the wall normal direction
 
+    # -- the support meets a half of the face the mid block has on the surface and
+    #    blockMesh knows no hanging nodes, so the core and the mid block are split
+    #    in the plane x = 0, which needs an even number of cells along the surface
+    if withSup:
+        nSup  = max(int(nSup), 1)
+        nTan  = nTan + nTan % 2
+        nTanH = int(0.5*nTan)
+        # -- the support is bonded to the dough, so that the faces it shares with
+        #    the blocks of the dough become internal faces of the mesh, which needs
+        #    the same number of cells along the crust on both sides of them
+
     #### 1 -- central block sitting on the line of symmetry
     # vertices
-    poly = [
-        [-cx,  0],
-        [ cx,  0],
-        [ cx, cy],
-        [-cx, cy],
-    ]
+    if withSup:
+        corePolys = [
+            [[-cx,  0], [  0,  0], [  0, cy], [-cx, cy]],
+            [[  0,  0], [ cx,  0], [ cx, cy], [  0, cy]],
+        ]
+        nTanCore = nTanH
+    else:
+        corePolys = [
+            [[-cx,  0], [ cx,  0], [ cx, cy], [-cx, cy]],
+        ]
+        nTanCore = nTan
     # number of cells
-    nCells = [nTan, nCore, nCZ]
+    nCells = [nTanCore, nCore, nCZ]
     # grading
     grading = [grX, grY, grZ]
-    # create the block
-    core = addBlock2D(poly, nCells, grading)
+    # create the blocks
+    cores = list()
+    for poly in corePolys:
+        cores.append(addBlock2D(poly, nCells, grading))
 
     #### 2 -- block covering the top of the dough
-    # vertices
-    poly = [
-        [-cx, cy],
-        [ cx, cy],
-        pSurR,
-        pSurL,
-    ]
+    # vertices and the part of the free surface belonging to it
+    if withSup:
+        midDefs = [
+            ([[-cx, cy], [  0, cy], pTop,  pSurL], arcPts(90.0, 180 - splitAng)),
+            ([[  0, cy], [ cx, cy], pSurR, pTop  ], arcPts(splitAng,   90.0)),
+        ]
+        nTanMid = nTanH
+    else:
+        midDefs = [
+            ([[-cx, cy], [ cx, cy], pSurR, pSurL], arcPts(splitAng, 180 - splitAng)),
+        ]
+        nTanMid = nTan
     # number of cells -- i along the surface, j towards the surface
-    nCells = [nTan, nWall, nCZ]
+    nCells = [nTanMid, nWall, nCZ]
     # grading
     grading = [grX, grWall, grZ]
-    # create the block
-    mid = addBlock2D(poly, nCells, grading)
-    addWallEdge(mid, arcPts(splitAng, 180 - splitAng))
+    # create the blocks
+    mids = list()
+    for poly, surf in midDefs:
+        mid = addBlock2D(poly, nCells, grading)
+        addWallEdge(mid, surf)
+        mids.append(mid)
 
     #### 3 -- block wrapping the right end of the dough
     # vertices
@@ -1607,20 +1725,75 @@ def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, g
     endL = addBlock2D(poly, nCells, grading)
     addWallEdge(endL, arcPts(180 - splitAng, 180.0))
 
+    #### 5 -- block of the mould support hugging the surface between the angles 0 and splitAng
+    if withSup:
+        # vertices -- i out of the crust, j along the crust
+        poly = [
+            pAxR,
+            outerPt(0.0),
+            outerPt(splitAng),
+            pSurR,
+        ]
+        # number of cells -- coupled with the endR block of the dough on the crust
+        nCells = [nSup, nCore, nCZ]
+        # grading -- the first cell lying on the crust
+        grading = [grSup, grX, grZ]
+        # create the block
+        supEnd = addBlock2D(poly, nCells, grading, blkName = supName)
+        addOuterEdge(supEnd, outerArcPts(0.0, splitAng))
+
+        #### 6 -- block of the mould support hugging the surface between the angles splitAng and 90
+        # vertices
+        poly = [
+            pSurR,
+            outerPt(splitAng),
+            outerPt(90.0),
+            pTop,
+        ]
+        # number of cells -- coupled with the right half of the mid block on the crust
+        nCells = [nSup, nTanH, nCZ]
+        # grading
+        grading = [grSup, grX, grZ]
+        # create the block
+        supMid = addBlock2D(poly, nCells, grading, blkName = supName)
+        addOuterEdge(supMid, outerArcPts(splitAng, 90.0))
+
     #### PATCHES
-    # -- free surface of the dough
+    # -- free surface of the dough -- the crust the support sits on became an
+    #    internal face of the mesh by being shared with it, only the surface the
+    #    support does not cover stays a patch
     sides = list()
-    sides.append(mid.retFXZE())
-    sides.append(endR.retFXZE())
-    sides.append(endL.retFXZE())
+    if withSup:
+        sides.append(mids[0].retFXZE())                           # -- the left half of the mid block
+        sides.append(endL.retFXZE())
+    else:
+        for blk in mids:
+            sides.append(blk.retFXZE())
+        sides.append(endR.retFXZE())
+        sides.append(endL.retFXZE())
     fvMesh.addPatch("sides", "patch", sides)
 
-    # -- axis of symmetry of the cylinder, in the role of the axis of the wedge
+    # -- axis of symmetry of the cylinder, in the role of the axis of the wedge,
+    #    extended by the underside of the support
     symmetry = list()
-    symmetry.append(core.retFXZ0())
+    for blk in cores:
+        symmetry.append(blk.retFXZ0())
     symmetry.append(endR.retFYZE())
     symmetry.append(endL.retFYZ0())
+    if withSup:
+        symmetry.append(supEnd.retFXZ0())
     fvMesh.addPatch("symmetryP", "symmetry", symmetry)
+
+    if withSup:
+        # -- the outer boundary of the support, facing the surroundings
+        supOuter = list()
+        for blk in (supEnd, supMid):
+            supOuter.append(blk.retFYZE())
+        fvMesh.addPatch(supPatch + "Outer", "patch", supOuter)
+
+        # -- cut of the support above the centre of the dough, where the mesh ends
+        fvMesh.addPatch(supPatch + "Cut", supCutType, [supMid.retFXZE()])
+
 
     # -- planes of the plane mesh
     wedgeZ0 = list()

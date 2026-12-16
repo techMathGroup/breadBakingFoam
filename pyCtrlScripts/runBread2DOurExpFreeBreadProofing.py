@@ -38,16 +38,16 @@ proofing = True  # -- proofing included
 
 # DEFINE PARAMETERS=====================================================
 '''Geometry parameters'''
-mSStep = 0.05e-2 # -- aproximate computational cell size
+mSStep = 0.04e-2 # -- aproximate computational cell size
 
 # for expNum in range(len(experiments)): 
 for expNum in range(1): 
 
     '''Internal transport parameters'''
     DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
-    Dl = 5e-11  # -- liquid water difusivity in the dough
-    tortOpen = 2.4   # -- tortuosity
-    tortClosed = 70   # -- tortuosity (not used)
+    Dl = 1.6e-9  # -- liquid water difusivity in the dough
+    tortOpen = 1  # -- tortuosity
+    tortClosed = 15000   # -- tortuosity (not used)
 
     # -- heat conductivity of the dough material with porosity 0, i.e. the 
     # -- absolute term in equation (5) in 
@@ -56,10 +56,13 @@ for expNum in range(1):
 
     # -- intrinsic gas permeabilities of raw and baked bread
     gasPermeabilityRaw = 0.5e-15
+    gasPermeabilityRaw = 1e-17
+    # gasPermeabilityRaw = 2e -15
     gasPermeabilityBaked = 1e-11
 
     # -- heat capacities for the individual phases
     CpS = 1130   # -- solid phase
+    CpS = 1800   # -- solid phase
     CpG = 853  # -- CO2
     CpVapor = 1878 # -- water vapors
     CpL = 4200  # -- liquid phase
@@ -75,8 +78,8 @@ for expNum in range(1):
 
     '''Evaporation and CO2 generation parameters'''
     # -- evaporation / condensation coeficient in Hertz-Knudsen equation
-    kMPCOpen = 0.01
-    kMPCClosed = 0.01
+    kMPCOpen = 0.5
+    kMPCClosed = kMPCOpen
 
     # -- parameters for Oswin model (https://doi.org/10.1016/0260-8774(91)90020-S) (legacy -- not used)
     evCoef1 = -0.0071
@@ -88,6 +91,7 @@ for expNum in range(1):
     # R0 = 1.2e-3  
     # R0 = 1.08E-06  
     R0 = 2e-3  
+    R0 = 1.2e-3  
     # R0 = 1.2e-3  
     # R0 = 1.8e-3  
     Tm = 313
@@ -98,12 +102,15 @@ for expNum in range(1):
     withDeformation = 1 # -- turn on (1) /off (0) deformation
 
     nu = 0.14   # -- Poisson ratio
+    # nu = 0.42   # -- Poisson ratio
     E = 30000   # -- Youngs modulus (legacy -- not used) 
-    # muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
-    muInfRaw = 250   # kappa = 2*mu*nu/(1-2*nu)   
+    muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
+    muInfRaw = 350   # kappa = 2*mu*nu/(1-2*nu)   
+    muInfRaw = 400   # kappa = 2*mu*nu/(1-2*nu)   
     # muV1Raw = 15600 
     # muV1Raw = 7400 
     muV1Raw = 25000 
+    etaRef = 50000
     bakedCoeff = 25
     bakedCoeff = 14
     # tau1 = 1.6
@@ -111,24 +118,24 @@ for expNum in range(1):
     # bakedForTau = 20
     bakedForTau = 10
     bakedForSV = 1
-    TOpenG = 95
+    TOpenG = 65
 
     '''Numerics and time control'''
     if proofing:
         timeProofing = 2400
     else:
         timeProofing = 200
-    timeStepProofing = 2 # -- computational time step for proofing
-    timeStepSim = 0.5  # -- computational time step for deformable simulation
-    timeStepSimNonDef = 0.5  # -- computational time step non-deformable simulation
-    plusTime1 = 500 # -- how long to run with deformation 
-    plusTime2 = 600 # -- how long to run without deformation
+    timeStepProofing = 5 # -- computational time step for proofing
+    timeStepSim = 0.25  # -- computational time step for deformable simulation
+    timeStepSimNonDef = 0.01  # -- computational time step non-deformable simulation
+    plusTime1 = 1300 # -- how long to run with deformation 
+    plusTime2 = 0 # -- how long to run without deformation
 
     writeInt = 30   # -- how often to write results
     writeIntProofing = 200    # -- how often to write results during proofing
-    nIterProofing = 100  # -- number of iterations in each time step
-    nIterSim = 100  # -- number of iterations in each time step
-    nIterSimNonDef = 100  # -- number of iterations in each time step
+    nIterProofing = 200  # -- number of iterations in each time step
+    nIterSim = 200  # -- number of iterations in each time step
+    nIterSimNonDef = 200  # -- number of iterations in each time step
     dynSolver = 'breadBakingFoam'   # -- used solver
     # dynSolver = 'breadBakingFoamScratch'   # -- used solver
     nCores = 8 # -- number of cores to run the simulation
@@ -142,25 +149,25 @@ for expNum in range(1):
     DFinalRelax = 1
 
     # -- proofing
-    omegaVRelaxKyn = 1
-    omegaCRelaxKyn = 1
-    pGRelaxKyn = 0.7
+    omegaVRelaxKyn = 0.2
+    omegaCRelaxKyn = 0.2
+    pGRelaxKyn = 0.2
 
     # -- deformation simulation
-    omegaVRelax = 0.3
-    omegaCRelax = 0.3
-    pGRelax = 0.7
+    omegaVRelax = 0.2
+    omegaCRelax = 0.2
+    pGRelax = 0.2
     DRelax = 1
-    TRelaxKyn = 0.3
+    TRelaxKyn = 0.2
 
     # -- non-deformation simulation
-    pGRelaxNonDef = 1
-    omegaVRelaxNonDef = 0.2
-    omegaCRelaxNonDef = 0.2
-    TNonDef = 0.1
+    pGRelaxNonDef = 0.9
+    omegaVRelaxNonDef = 0.9
+    omegaCRelaxNonDef = 0.9
+    TNonDef = 1
 
     '''Boundary and initial conditions'''
-    TProofing = 303.5
+    TProofing = 299
     TStart = 298
     TTop = 200
     TBottom = 200
@@ -170,10 +177,13 @@ for expNum in range(1):
     kMBottomOmega = 0.01
 
     alphaG = 10 # -- external heat transfer coeficient 
-    alphaGBottom = 14   # -- external heat transfer coeficient 
+    alphaG = 20 # -- external heat transfer coeficient 
+    alphaGBottom = 20   # -- external heat transfer coeficient 
     
 
-    outFolder = '../ZZ_cases/01OurSims/912_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g/' %(timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw)
+    # outFolder = '../ZZ_cases/01OurSims/895_kmpc01CpS1800TOpen65_visco_0.753moist_nIterAfter_10_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
+    outFolder = '../ZZ_cases/01OurSims/868_TProof299_lessNItAf_pGRel1_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
+    # outFolder = '../ZZ_cases/01OurSims/874_pGZG_lessNItAf_pGRel1_nIterBak_200_tS_5_prevKin_mu0_DRKyn_1_nIterKyn_200_TStart_298_permRaw_7e-16_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_65_bakCoeff_14_muVRaw_50000_nu_0.14_muInfRaw_350_R0_0.0012/' 
 
 
     '''Post-processing'''
@@ -184,7 +194,8 @@ for expNum in range(1):
     baseCase = OpenFOAMCase()
     baseCase.loadOFCaseFromBaseCase(baseCaseDir)
     baseCase.changeOFCaseDir(outFolder)
-    baseCase.copyBaseCase()
+    if runDynSim:
+        baseCase.copyBaseCase()
 
     # OTHER COMPUTATIONS====================================================
     dA = mSStep
@@ -205,7 +216,7 @@ for expNum in range(1):
     if prepBlockMesh:   
         # prep3DMeshOurExp(experiments[expNum]['rLoaf'], experiments[expNum]['rLoaf'], experiments[expNum]['hLoaf'], dX, dY, dZ, grX, grY, grZ, baseCase, for2DExtrude=True, up=experiments[expNum]['up'])
         if proofing:
-            prep3DMeshOurExp(experiments[expNum]['rLoafKynuti'], experiments[expNum]['rLoafKynuti'], experiments[expNum]['hLoafKynuti'], dX, dY, dZ, grX, grY, grZ, baseCase, for2DExtrude=True, up=5e-3)
+            prep3DMeshOurExp(experiments[expNum]['rLoafKynuti'], experiments[expNum]['rLoafKynuti'], experiments[expNum]['hLoafKynuti'], dX, dY, dZ, grX, grY, grZ, baseCase, for2DExtrude=True, up=7e-3)
         else:
             prep3DMeshOurExp(experiments[expNum]['rLoaf'], experiments[expNum]['rLoaf'], experiments[expNum]['hLoaf'], dX, dY, dZ, grX, grY, grZ, baseCase, for2DExtrude=True, up=5e-3)
 
@@ -344,11 +355,12 @@ for expNum in range(1):
     # 7) mechanical properties
     baseCase.setParameters(
         [
-            # ['constant/mechanicalProperties', 'nu', str(nu), 'bread'],
+            ['constant/mechanicalProperties', 'nu', str(nu), 'bread'],
             ['constant/mechanicalProperties', 'E', str(E), 'bread'],
             ['constant/mechanicalProperties', 'muInfRaw', str(muInfRaw), 'bread'],
             ['constant/mechanicalProperties', 'lambdaInfRaw', str(lambdaInfRaw), 'bread'],
             ['constant/mechanicalProperties', 'muV1Raw', str(muV1Raw), 'bread'],
+            ['constant/mechanicalProperties', 'etaRef', str(etaRef), 'bread'],
             ['constant/mechanicalProperties', 'muV2Raw', str(muV2Raw), 'bread'],
             ['constant/mechanicalProperties', 'lambdaVRaw', str(lambdaVRaw), 'bread'],
             ['constant/mechanicalProperties', 'muInfBaked', str(muInfBaked), 'bread'],
@@ -508,9 +520,9 @@ for expNum in range(1):
                     'TLFProbe -point "(0.061 1e-3 1e-3)" > log.TPoint7',
                     'TLFProbe -point "(0.027 0.047 1e-4)" > log.TPoint5',
                     'TLFProbe -point "(0.032 0.041 1e-4)" > log.TPoint8',
+                    'getBoundPoints > log.getBoundPoints',
                     'rm -rf 0',
                     'intMoisture > log.intMoisture',
-                    'getBoundPoints > log.getBoundPoints'
                 ]
             )
         else:
@@ -518,6 +530,7 @@ for expNum in range(1):
             if runWithSlurm:
                 baseCase.runCommands(
                     [
+                        'srun -n%d  initShape -parallel > log.initShape'%(nCores),
                         'rm -rf processor*/0',
                         'srun -n%d  postProcess -parallel -func "probeOur" -dict system/probeOur > log.postProcess'%(nCores),
                         'srun -n%d  TLFProbe -parallel -point "(1e-3 1e-3 0)" > log.TPoint6'%(nCores),
@@ -528,11 +541,12 @@ for expNum in range(1):
             else:
                 baseCase.runCommands(
                     [
+                        'foamJob -parallel -screen initShape > log.initShape',
                         'rm -rf processor*/0',
                         'foamJob -parallel -screen postProcess -func "probeOur" -dict system/probeOur > log.postProcess',
                         'foamJob -parallel -screen TLFProbe -point "(1e-3 1e-3 0)" > log.TPoint6',
                         'foamJob -parallel -screen intMoisture > log.intMoisture',
-                        'foamJob -parallel -screen getBoundPoints > log.getBoundPoints'
+                        'foamJob -parallel -screen getBoundPoints > log.getBoundPoints',
                     ]
                 )
             for i in range(len(experiments[expNum]['probes'])):
@@ -559,10 +573,13 @@ for expNum in range(1):
         else:
             latestTime  = baseCase.latestTime
 
+        # shapeInit = np.loadtxt(baseCase.dir + 'Shape/D_values_0.dat' , skiprows=1)   
         shapeBef = np.loadtxt(baseCase.dir + 'Shape/D_values_%d.dat' % timeProofing, skiprows=1)   
         shapeAft = np.loadtxt(baseCase.dir + 'Shape/D_values_%d.dat' % latestTime, skiprows=1)   
+        # shapeInit = shapeInit[np.argsort(shapeInit[:, 0])]
         shapeBef = shapeBef[np.argsort(shapeBef[:, 0])]
         shapeAft = shapeAft[np.argsort(shapeAft[:, 0])]
+        # np.savetxt(os.path.join(baseCase.dir, 'Shape/D_values_0_sorted.dat'), shapeInit, header='x\ty\tz', comments='')
         np.savetxt(os.path.join(baseCase.dir, 'Shape/D_values_%d_sorted.dat' % timeProofing), shapeBef, header='x\ty\tz', comments='')
         np.savetxt(os.path.join(baseCase.dir, 'Shape/D_values_%d_sorted.dat' % latestTime), shapeAft, header='x\ty\tz', comments='')
 
