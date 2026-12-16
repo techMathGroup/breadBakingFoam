@@ -102,6 +102,7 @@ volScalarField rhoG
         writeOption1
     ),
     pG * Mg / univR / T,
+    // pG * molMC / univR / T,
     "calculated"
 );
 rhoG.correctBoundaryConditions();
@@ -372,7 +373,7 @@ surfaceScalarField jCFlux
     // physics->mesh(),
     // - 3*(fvc::interpolate(omegaV) * (fvc::interpolate(jDVTilda) & fvc::snGrad(omegaV)) + fvc::interpolate(omegaC) * (fvc::interpolate(jDCTilda) & fvc::snGrad(omegaC)) + fvc::interpolate(omegaAir) * (fvc::interpolate(jDATilda) & fvc::snGrad(omegaAir)))
     //  3*(fvc::interpolate(omegaV * rhoG * DEffaM) * ( fvc::snGrad(omegaV)) + fvc::interpolate(omegaC * rhoG * DEffaM) * ( fvc::snGrad(omegaC)) + fvc::interpolate(omegaAir * rhoG * DEffaM) * (fvc::snGrad(omegaAir)))
-    linearInterpolate(jC) & physics->mesh().Sf()
+    0*linearInterpolate(jC) & physics->mesh().Sf()
 );
 // jC.correctBoundaryConditions();
 
@@ -837,8 +838,10 @@ volScalarField liquidOutFlux
 
 dimensionedScalar KH0("KH0", dimensionSet(0, 0, 0, 0, 0, 0, 0), 0.035);
 volScalarField kH = KH0 * Foam::exp(2400.0 * (1.0 / (T / dummyT) - 1.0 / 298.15));
-dimensionedScalar kCO2("kCO2", dimensionSet(0, -2, 1, 0, 0, 0, 0), 0.015);
-volScalarField kCO2VSF = kCO2 * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
+// dimensionedScalar kCO2("kCO2", dimensionSet(0, -2, 1, 0, 0, 0, 0), 0.15);
+// dimensionedScalar kCO2("kCO2", dimensionSet(0, -2, 1, 0, 0, 0, 0), 1);
+// volScalarField kCO2VSF = kCO2 * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
+volScalarField kCO2VSF = kMPCOpen * dimensionedScalar("kCO2", dimensionSet(0, -2, 2, 0, 0, 0, 0), 1) * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
 mCO2Dis = kCO2VSF * (1e5 * XCO2InL / kH / molMC.value() * dummyP - yC * pG);
 pCSat = 1e5 * XCO2InL / kH / molMC.value() * dummyP;
 

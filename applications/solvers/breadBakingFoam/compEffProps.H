@@ -21,6 +21,16 @@ DEffvM = ((Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen) + ((1-alpha) / tort
 DEffcM = ((Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen) + ((1-alpha) / tortClosed)) * 1.0 / ((yV / Dvc + yA / Dca) + yC / (1 - omegaC) * (omegaV / Dvc + omegaAir / Dca));
 DEffaM = ((Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen) + ((1-alpha) / tortClosed)) * 1.0 / ((yC / Dca + yV / Dva) + yA / (1 - omegaAir) * (omegaC / Dca + omegaV / Dva));
 
+// DEffvM = ((Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen)) * 1.0 / ((yC / Dvc + yA / Dva) + yV / (1 - omegaV) * (omegaC / Dvc + omegaAir / Dva));
+// DEffcM = ((Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen)) * 1.0 / ((yV / Dvc + yA / Dca) + yC / (1 - omegaC) * (omegaV / Dvc + omegaAir / Dca));
+// DEffaM = ((Foam::pow(0.83*alphaG, 1.333) * alpha / tortOpen)) * 1.0 / ((yC / Dca + yV / Dva) + yA / (1 - omegaAir) * (omegaC / Dca + omegaV / Dva));
+// volScalarField alphaL = 
+// volScalarField S = (alphaD0 * rhoSScalar * moisture / rhoL) 
+
+// DEffvM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * 1.0 / ((yC / Dvc + yA / Dva) + yV / (1 - omegaV) * (omegaC / Dvc + omegaAir / Dva));
+// DEffcM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * 1.0 / ((yV / Dvc + yA / Dca) + yC / (1 - omegaC) * (omegaV / Dvc + omegaAir / Dca));
+// DEffaM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * 1.0 / ((yC / Dca + yV / Dva) + yA / (1 - omegaAir) * (omegaC / Dca + omegaV / Dva));
+
 // DEffvM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * ((1 - yV) / ((yC / Dvc) + (yA / Dva)));
 // DEffcM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * ((1 - yC) / ((yV / Dvc) + (yA / Dca)));
 // DEffaM = ((Foam::pow(0.83*alphaG, 1.333) * alpha) + ((1-alpha) / tortClosed)) * ((1 - yA) / ((yC / Dca) + (yV / Dva)));
@@ -95,7 +105,8 @@ dKoeffLucas.correctBoundaryConditions();
 // dimensionedScalar KH0("KH0", dimensionSet(0, 0, 0, 0, 0, 0, 0), 0.035);
 kH = KH0 * Foam::exp(2400.0 * (1.0 / (T / dummyT) - 1.0 / 298.15));
 // dimensionedScalar kCO2("kCO2", dimensionSet(0, -2, 1, 0, 0, 0, 0), 0.015);
-kCO2VSF = kCO2 * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
+// kCO2VSF = kMPCOpen * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
+kCO2VSF = kMPCOpen * dimensionedScalar("kCO2", dimensionSet(0, -2, 2, 0, 0, 0, 0), 1) * availSurf / 8.314 / Foam::pow(T / dummyT, 0.5) * molMC.value();
 mCO2Dis = kCO2VSF * (1e5 * XCO2InL / kH / molMC.value() * dummyP - yC * pG);
 pCSat = 1e5 * XCO2InL / kH / molMC.value() * dummyP;
 

@@ -26,9 +26,20 @@ fvScalarMatrix pGEq
     // + fvc::laplacian(3 * J * omegaC * (Finv & (jDCTilda)), omegaC)   // self: exact, positive
     // + fvc::laplacian(3 * J * omegaAir * (Finv & (jDATilda)), omegaAir)   // self: exact, positive
 
-    // + fvc::div(jCFlux.oldTime())
+    // + fvc::laplacian(J * (Finv & jDVTilda), omegaV)
+    // + fvc::laplacian(J * (Finv & jDCTilda), omegaC)
+    // + fvc::laplacian(J * (Finv & jDATilda), omegaAir)  
 
-    
+    // - fvc::laplacian(J * Finv & jDVTilda, omegaV)
+    // - fvc::laplacian(J * Finv & jDCTilda, omegaC)
+    // - fvc::laplacian(J * Finv & jDATilda, omegaAir)
+
+    // + fvc::div(jCFlux.oldTime())
+    - fvc::div(jCFlux)
+
+    // - fvc::div(jCFlux * 3)
+
+    // + liquidOutFlux * (molMC / molMV - 1)
     // + fvc::laplacian(J * omegaC * (Finv & jDVTilda), omegaV)
     // + fvc::laplacian(J * omegaC * (Finv & jDCTilda), omegaC)
     // + fvc::laplacian(J * omegaC * (Finv & jDATilda), omegaAir)

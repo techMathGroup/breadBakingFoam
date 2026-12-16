@@ -31,14 +31,25 @@
  
  \*---------------------------------------------------------------------------*/
  
- scalar CoNum = 1;
+ scalar CoNumG = 1;
+ scalar CoNumL = 1;
  scalar meanCoNum = 0.0;
+
+ volScalarField rhoGReal = alphaG * rhoG;
+ volScalarField rhoLReal = alphaD * rhoSScalar * moisture;
  
  if (physics->mesh().nInternalFaces())
  {
-     scalarField sumPhi
+     scalarField sumPhiG
      (
-         fvc::surfaceSum((mag(jCFlux)+mag(jGFlux)))().primitiveField() / rhoG.primitiveField()
+         fvc::surfaceSum((mag(jCFlux)+mag(jGFlux)))().primitiveField() / rhoGReal.primitiveField() 
+        //  fvc::surfaceSum((mag(jLSurf)))().primitiveField() / rhoLReal.primitiveField()
+     );
+
+    scalarField sumPhiL
+     (
+        //  fvc::surfaceSum((mag(jCFlux)+mag(jGFlux)))().primitiveField() / rhoGReal.primitiveField() + 
+         fvc::surfaceSum((mag(jLSurf)))().primitiveField() / rhoLReal.primitiveField()
      );
  
     //  for (const phaseModel& phase : fluid.phases())
@@ -50,10 +61,11 @@
     //      );
     //  }
  
-     CoNum = 0.5*gMax(sumPhi/physics->mesh().V().field())*runTime.deltaTValue();
+     CoNumG = 0.5*gMax(sumPhiG/physics->mesh().V().field())*runTime.deltaTValue();
+     CoNumL = 0.5*gMax(sumPhiL/physics->mesh().V().field())*runTime.deltaTValue();
  
      meanCoNum =
-         0.5*(gSum(sumPhi)/gSum(physics->mesh().V().field()))*runTime.deltaTValue();
+         0.5*(gSum(sumPhiG)/gSum(physics->mesh().V().field()))*runTime.deltaTValue();
  }
  
 
@@ -62,6 +74,7 @@ scalar currentDt = runTime.deltaTValue();
 // Info<< "deltaT = " << runTime.deltaTValue() << endl; //
 
 scalar maxCo = runTime.controlDict().lookupOrDefault<scalar>("maxCo", 1.0);
+scalar CoNum = max(CoNumG, CoNumL);
 if (CoNum > SMALL)
 {
     scalar newDeltaT = 1;
@@ -72,13 +85,13 @@ if (CoNum > SMALL)
     }
     else
     {
-        newDeltaT = currentDt * maxCo / CoNum / 2.0;
+        newDeltaT = currentDt * maxCo / CoNum ;
         runTime.setDeltaT(newDeltaT);
     }
 
     
- Info<< "Courant Number mean: " << meanCoNum
-     << " max: " << CoNum 
+ Info<< "Courant max G " << CoNumG 
+    << "Courant max L " << CoNumL 
      << " maxSet: " << maxCo 
      << " newDt: " << newDeltaT << endl;
 }

@@ -36,6 +36,10 @@ fvScalarMatrix omegaCEq
     // + fvc::laplacian(J * omegaAir * (Finv & (jDATilda)), omegaAir)   // self: exact, positive
 
     // + fvc::div(jCFlux.oldTime() / 3.0)
+    - fvm::div(jCFlux, omegaC)
+
+    // + liquidOutFlux * molMC / molMV
+
 
     // + fvc::laplacian(J * omegaC * (Finv & jDVTilda), omegaV)
     // + fvm::laplacian(J * omegaC * (Finv & jDCTilda), omegaC)

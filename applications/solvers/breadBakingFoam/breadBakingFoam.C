@@ -104,49 +104,19 @@ int main(int argc, char *argv[])
             // -- calculation of fluxes
             jGFlux = - fvc::interpolate(rhoG * gasDarcyMobility * J * Finv & (Finv.T() & fvc::grad(pG)), "permIntrp") & physics->mesh().Sf();
             jGSurf = jGFlux / mag(physics->mesh().Sf());
-            jCO2Surf = jGSurf * fvc::interpolate(omegaC) - ((fvc::interpolate((rhoG * DEffcM * Finv.T() & fvc::grad(omegaC)), "DEffcInterp") & physics->mesh().Sf()) / mag(physics->mesh().Sf()));
+            jCO2Surf = (jGFlux + jCFlux) / mag(physics->mesh().Sf()) * fvc::interpolate(omegaC) - ((fvc::interpolate((rhoG * DEffcM * Finv.T() & fvc::grad(omegaC)), "DEffcInterp") & physics->mesh().Sf()) / mag(physics->mesh().Sf()));
 
             // -- explicit corection of diffusive flux
             // jC = - 0*(omegaV * (jDVTilda & fvc::grad(omegaV)) 
             //         + omegaC * (jDCTilda & fvc::grad(omegaC)) 
             //         + omegaAir * (jDATilda & fvc::grad(omegaAir)));
-            // jC.correctBoundaryConditions();
-            // jCFlux =  fvc::interpolate(jC) & physics->mesh().Sf();
 
-            // -- species conservation
-            #include "concEqC.H"
-            #include "concEqV.H"
+            jC = - ((jDVTilda & fvc::grad(omegaV)) 
+                    + (jDCTilda & fvc::grad(omegaC)) 
+                    + (jDATilda & fvc::grad(omegaAir)));
+            jC.correctBoundaryConditions();
+            jCFlux =  fvc::interpolate(jC) & physics->mesh().Sf();
 
-            // -- final specie
-            omegaAir = 1.0 - omegaV - omegaC;    
-            omegaAir.correctBoundaryConditions();
-
-            // -- overall mass conservation
-            #include "concEqG.H"
-
-            // -- liquid water conservation
-            #include "phiLEq.H"
-
-            // -- dissolved CO2 conservation
-            #include "disCO2Eqn.H"
-
-            // -- enthalpy balance
-            #include "EEqn.H"
-
-            // -- color browning Eqn
-            #include "crustEq.H"
-
-            // -- gas properties calculation
-            Mg = 1.0 / (omegaV / molMV + omegaC / molMC + omegaAir / molMAir);
-            Mg.correctBoundaryConditions();
-
-            // -- gas density calculation
-            rhoG = Mg / univR / T * pG;
-            rhoG.correctBoundaryConditions();
-
-            // -- deformation update
-            if (pimple.finalIter())
-            {
                 if (withDeformation == 1)
                 {
                     for (int i = 0; i < nItersAfter; ++i)
@@ -171,20 +141,50 @@ int main(int argc, char *argv[])
 
                         alphaG = 1.0 - alphaD;
                         alphaG.correctBoundaryConditions();
-                    
-                        // -- overall gas-phase balance
-                        #include "concEqG.H"
-
-                        rhoG = Mg / univR / T * pG;
-                        rhoG.correctBoundaryConditions();
-
-                        if (pNIter == 0 || pResidual < 1e-6)
-                        {
-                            break;
-                        }
+                        
                     }
                 }
-            }
+
+            // -- overall gas-phase balance
+            #include "concEqG.H"
+
+            // -- species conservation
+            #include "concEqC.H"
+            #include "concEqV.H"
+
+            // -- final specie
+            omegaAir = 1.0 - omegaV - omegaC;    
+            omegaAir.correctBoundaryConditions();
+
+            // // -- overall mass conservation
+            // #include "concEqG.H"
+
+            // -- liquid water conservation
+            #include "phiLEq.H"
+
+            // -- dissolved CO2 conservation
+            #include "disCO2Eqn.H"
+
+            // -- enthalpy balance
+            #include "EEqn.H"
+
+            // -- color browning Eqn
+            #include "crustEq.H"
+
+            // -- gas properties calculation
+            Mg = 1.0 / (omegaV / molMV + omegaC / molMC + omegaAir / molMAir);
+            Mg.correctBoundaryConditions();
+
+            // -- gas density calculation
+            rhoG = Mg / univR / T * pG;
+            // rhoG = molMC / univR / T * pG;
+            rhoG.correctBoundaryConditions();
+
+            // -- deformation update
+            // if (pimple.finalIter())
+            // {
+
+            // }
             
             // -- additional calculations
             porosity = alphaG + (alphaD0 * rhoSScalar * moisture) / (rhoL);
@@ -211,6 +211,7 @@ int main(int argc, char *argv[])
                 Info << "Min (gasDarcyMobility): " << min(gasDarcyMobility).value() << ", max (gasDarcyMobility): " << max(gasDarcyMobility) << "." << endl;
                 Info << "Min (jGFlux): " << min(jGFlux).value() << ", max (jGFlux): " << max(jGFlux) << "." << endl;
                 Info << "Min (jCFlux): " << min(jCFlux).value() << ", max (jCFlux): " << max(jCFlux) << "." << endl;
+                Info << "Min (jLSurf): " << min(jLSurf).value() << ", max (jLSurf): " << max(jLSurf) << "." << endl;
                 Info << endl;
             }
             iter++;
@@ -221,7 +222,7 @@ int main(int argc, char *argv[])
         physics().updateTotalFields();
 
         // -- Courant number update
-        #include "cNum.H"
+        // #include "cNum.H"
 
         runTime.printExecutionTime(Info);
         
