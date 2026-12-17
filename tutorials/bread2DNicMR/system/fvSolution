@@ -1,0 +1,146 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  10
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "(alphaCrust|omegaV|omegaC)"
+    {
+        solver          PBiCGStab;
+        preconditioner  DILU;
+        tolerance       1e-10;
+        relTol          0.01;
+    }
+
+    "(alphaCrust|omegaV|omegaC)Final"
+    {
+        solver          PBiCGStab;
+        preconditioner  DILU;
+        tolerance       1e-10;
+    }
+
+    // "(moisture|pG|omegaV|omegaC|XCO2InL|T|D)"
+    "(moisture||XCO2InL|T|D|DFinal|pG)"
+    {
+        solver          PBiCGStab;
+        preconditioner  DIC;
+        tolerance       1e-10;
+        // relTol          0.01;
+    }
+
+    // "(moisture|pG|omegaV|omegaC|XCO2InL|T|D)Final"
+    "(moisture|XCO2InL|T|pG)Final"
+    {
+        solver          PBiCGStab;
+        preconditioner  DIC;
+        tolerance       1e-10;
+    }
+
+    D
+    {
+        solver          PCG;
+        preconditioner  FDIC;
+        tolerance       1e-6;
+        relTol          0.01;
+    }
+
+    DFinal
+    {
+        solver          PCG;
+        preconditioner  FDIC;
+        tolerance       1e-6;
+        // relTol          0.01;
+        // relTol          0.1;
+    }
+
+
+}
+interpolationSchemes
+{
+  D pointMVC;
+  grad(D) pointMVC;
+  T pointMVC;
+}
+
+PIMPLE
+{
+    nOuterCorrectors                       500;
+    debug 2;    // -- debug level
+    nItersAfter 1;
+    residualControl
+    {
+        omegaV        
+        {
+            tolerance 1e-7;
+            relTol 0;
+        }
+        omegaC        
+        {
+            tolerance 1e-7;
+            relTol 0;
+        }
+        T           
+        {
+            tolerance 1e-7;
+            relTol 0;
+        }
+        pG         
+        {
+            tolerance 1e-7;
+            relTol 0;
+        }
+    }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        D                       1;
+        // // DFinal                       1;
+        omegaV                        0.3;
+        omegaC                        0.3;
+        moisture                    0.3;
+        T                             0.3;
+        pG                            0.3;
+        // // // // omegaAir 0.1;
+
+        // rhoG 0.1;
+    }
+    equations
+    {
+        gammaSnGradCorr(moisture)_0 0.5;
+        gammaSnGradCorr(XCO2InL)_0 0.5;
+        gammaSnGradCorr(pG)_0 0.5;
+        gammaSnGradCorr(omegaV)_0 0.5;
+        gammaSnGradCorr(omegaC)_0 0.5;
+        gammaSnGradCorr(T)_0 0.5;
+        snGradCorr(D) 0.5;
+        // omegaV  0.1;
+        // omegaC  0.1;
+        // pG      0.1;
+        // D 0.9999;
+        // T 0.9999;
+        // DFinal 0.1;
+        // omegaV                  0.5;
+        // omegaC                  0.5;
+        // moisture                0.5;
+        // T                       0.5;
+        // pG                      0.5;
+        // DFinal 0.95;
+    }
+}
+// ************************************************************************* //

@@ -1,0 +1,79 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  v2312
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      initPFieldDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Initialises the internal field of the fields listed below with the
+// hydrostatic law
+//
+//     p = rho*|g|*( sqrt(r0^2 - x0^2) - y0 ) + pAtm
+//
+// where, for every cell centre C,
+//
+//     x0 = (C - centre) & lateralDir     (lateral coordinate)
+//     y0 = (C - centre) & upDir          (vertical coordinate)
+//
+// so that (sqrt(r0^2 - x0^2) - y0) is the height of the free surface of the
+// circle of radius r0 above the cell. upDir defaults to -g/|g| (here
+// (1 0 0), since constant/g is (-9.81 0 0) => the vertical is x, not y!) and
+// lateralDir defaults to the horizontal axis with the largest mesh extent
+// (here (0 1 0)). The crust of this mesh lies on the arc x^2 + y^2 = r0^2,
+// so p = pAtm there and p grows towards -x.
+//
+// Run with (after blockMesh, before the solver):
+//
+//     initPField              // or  runApplication initPField  in Allrun
+//     initPField -dict system/otherDict     // alternative dictionary
+//
+// The boundary conditions are kept and made consistent with the new internal
+// field (like zeroGradient), as setFields does. Run it on a freshly copied
+// 0 directory: the file is rewritten, so its comments are lost.
+
+// Fields to initialise (missing ones are skipped with a warning)
+fields              (pG pGTest);
+
+// Density entering the law [kg/m3]. This is the density whose weight the gas
+// pressure carries:
+//   782  -> dough density (0/rhoD), i.e. the dough column -> ~500 Pa over the
+//           diameter of the cross-section
+//   1.764-> gas density (0/rhoG) -> only ~1 Pa, i.e. no visible effect
+rho                 330;
+
+// Pressure at the free surface [Pa]
+pAtm                1e5;
+
+// circle: surface = sqrt(r0^2 - x0^2) | plane: horizontal plane through centre
+surfaceType         circle;
+
+// Radius of the circular cross-section [m] (the arc of this blockMeshDict)
+r0                  0.0325;
+
+// Centre of the circle = origin of x0, y0 [m]
+centre              (0 0 0);
+
+// Optional overrides; both default to the values described above
+//upDir              (1 0 0);
+//lateralDir         (0 1 0);
+//g                  (-9.81 0 0);      // instead of constant/g
+
+// Cells above the free surface would get p < pAtm; keep them at pAtm
+clampBelowSurface   true;
+
+// For a mesh with a flat crust (e.g. tutorials/bread2DNic, crust at x =
+// 0.0175) use the plane through the crust instead of the circle:
+//surfaceType        plane;
+//centre             (0.0175 0 0);
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
