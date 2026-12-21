@@ -169,6 +169,8 @@ volScalarField pSat
 );
 pSat.correctBoundaryConditions();
 
+Info << "1" <<endl;
+
 // -- water vapor mass fraction
 // volScalarField omegaL
 // (
@@ -344,6 +346,8 @@ volTensorField jDATilda
 );
 jDATilda.correctBoundaryConditions();
 
+Info << "2" <<endl;
+
 volVectorField jC
 (
     IOobject
@@ -420,6 +424,8 @@ volScalarField alphaG
     "calculated"
 );
 alphaG.correctBoundaryConditions();
+Info << "3" <<endl;
+
 
 // volScalarField preCoef = - alphaG * rhoG * gasDarcyMobility;
 
@@ -509,6 +515,9 @@ volScalarField availSurf
     "calculated"
 );
 availSurf.correctBoundaryConditions();
+
+Info << "4" <<endl;
+
 
 // volVectorField jDiffNow
 // (
@@ -632,6 +641,9 @@ jAE.correctBoundaryConditions();
 // );
 // jCO2Sf.correctBoundaryConditions();
 
+Info << "5" <<endl;
+
+
 volScalarField dPSatAwdT
 (
     IOobject
@@ -691,6 +703,9 @@ volScalarField kMPC
     "calculated"
 );
 kMPC.correctBoundaryConditions();
+
+Info << "6" <<endl;
+
 
 
 volScalarField Sl

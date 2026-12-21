@@ -59,7 +59,7 @@ volScalarField lambdaEff
         runTime.timeName(),
         physics->mesh(),
         IOobject::NO_READ,
-        writeOption2
+        IOobject::AUTO_WRITE,
     ),
     lambdaS * omegaV,
     "calculated"

@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
     #include "setRootCaseLists.H"
     #include "createTime.H"
 
-    autoPtr<physicsModel> physics = physicsModel::New(runTime,"bread");
+    autoPtr<physicsModel> physics = physicsModel::New(runTime,"solid");
 
     Foam::autoPtr<Foam::fvMesh> mouldMeshPtr
     (
@@ -107,6 +107,7 @@ int main(int argc, char *argv[])
 
         int iter = 0;   // -- counter of iterations of pimple loop
         pG.storePrevIter();
+        Tmould.storePrevIter();
 
         while (pimple.loop())
         {
