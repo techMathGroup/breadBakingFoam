@@ -32,6 +32,7 @@ runDynSim = True    # -- run simulation
 # runDynSim = False    # -- run simulation
 runPostProcess = True   # -- run post-processing
 runWithSlurm = True
+runWithSlurm = False
 
 proofing = False  # -- proofing included
 proofing = True  # -- proofing included
@@ -47,7 +48,7 @@ for expNum in range(1):
     DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
     Dl = 1.6e-9  # -- liquid water difusivity in the dough
     tortOpen = 1  # -- tortuosity
-    tortClosed = 15000   # -- tortuosity (not used)
+    tortClosed = 20000   # -- tortuosity (not used)
 
     # -- heat conductivity of the dough material with porosity 0, i.e. the 
     # -- absolute term in equation (5) in 
@@ -56,13 +57,13 @@ for expNum in range(1):
 
     # -- intrinsic gas permeabilities of raw and baked bread
     gasPermeabilityRaw = 0.5e-15
-    gasPermeabilityRaw = 1e-17
+    gasPermeabilityRaw = 1e-18
     # gasPermeabilityRaw = 2e -15
     gasPermeabilityBaked = 1e-11
 
     # -- heat capacities for the individual phases
     CpS = 1130   # -- solid phase
-    CpS = 1800   # -- solid phase
+    # CpS = 1800   # -- solid phase
     CpG = 853  # -- CO2
     CpVapor = 1878 # -- water vapors
     CpL = 4200  # -- liquid phase
@@ -105,8 +106,8 @@ for expNum in range(1):
     # nu = 0.42   # -- Poisson ratio
     E = 30000   # -- Youngs modulus (legacy -- not used) 
     muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
-    muInfRaw = 350   # kappa = 2*mu*nu/(1-2*nu)   
-    muInfRaw = 400   # kappa = 2*mu*nu/(1-2*nu)   
+    muInfRaw = 320   # kappa = 2*mu*nu/(1-2*nu)   
+    # muInfRaw = 200   # kappa = 2*mu*nu/(1-2*nu)   
     # muV1Raw = 15600 
     # muV1Raw = 7400 
     muV1Raw = 25000 
@@ -125,16 +126,16 @@ for expNum in range(1):
         timeProofing = 2400
     else:
         timeProofing = 200
-    timeStepProofing = 5 # -- computational time step for proofing
+    timeStepProofing = 10 # -- computational time step for proofing
     timeStepSim = 0.25  # -- computational time step for deformable simulation
-    timeStepSimNonDef = 0.01  # -- computational time step non-deformable simulation
+    timeStepSimNonDef = 0.25  # -- computational time step non-deformable simulation
     plusTime1 = 1300 # -- how long to run with deformation 
     plusTime2 = 0 # -- how long to run without deformation
 
     writeInt = 30   # -- how often to write results
     writeIntProofing = 200    # -- how often to write results during proofing
     nIterProofing = 200  # -- number of iterations in each time step
-    nIterSim = 200  # -- number of iterations in each time step
+    nIterSim = 100  # -- number of iterations in each time step
     nIterSimNonDef = 200  # -- number of iterations in each time step
     dynSolver = 'breadBakingFoam'   # -- used solver
     # dynSolver = 'breadBakingFoamScratch'   # -- used solver
@@ -149,16 +150,16 @@ for expNum in range(1):
     DFinalRelax = 1
 
     # -- proofing
-    omegaVRelaxKyn = 0.2
-    omegaCRelaxKyn = 0.2
-    pGRelaxKyn = 0.2
+    omegaVRelaxKyn = 0.7
+    omegaCRelaxKyn = 0.7
+    pGRelaxKyn = 0.7
 
     # -- deformation simulation
-    omegaVRelax = 0.2
-    omegaCRelax = 0.2
-    pGRelax = 0.2
+    omegaVRelax = 0.7
+    omegaCRelax = 0.7
+    pGRelax = 0.7
     DRelax = 1
-    TRelaxKyn = 0.2
+    TRelaxKyn = 0.7
 
     # -- non-deformation simulation
     pGRelaxNonDef = 0.9
@@ -167,7 +168,7 @@ for expNum in range(1):
     TNonDef = 1
 
     '''Boundary and initial conditions'''
-    TProofing = 299
+    TProofing = 301
     TStart = 298
     TTop = 200
     TBottom = 200
@@ -182,7 +183,7 @@ for expNum in range(1):
     
 
     # outFolder = '../ZZ_cases/01OurSims/895_kmpc01CpS1800TOpen65_visco_0.753moist_nIterAfter_10_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
-    outFolder = '../ZZ_cases/01OurSims/868_TProof299_lessNItAf_pGRel1_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
+    outFolder = '../ZZ_cases/01_OurSims/92_TProof299_lessNItAf_pGRel1_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
     # outFolder = '../ZZ_cases/01OurSims/874_pGZG_lessNItAf_pGRel1_nIterBak_200_tS_5_prevKin_mu0_DRKyn_1_nIterKyn_200_TStart_298_permRaw_7e-16_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_65_bakCoeff_14_muVRaw_50000_nu_0.14_muInfRaw_350_R0_0.0012/' 
 
 

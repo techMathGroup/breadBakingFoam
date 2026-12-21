@@ -2,7 +2,7 @@
 
 #FILE DESCRIPTION=======================================================
 
-# Python script to create blockMeshDict for bread geometry generation
+# Python script to create blockMeshDict for solid geometry generation
 
 # IMPORTS===============================================================
 import numpy as np
@@ -100,7 +100,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 2
         # vertices
@@ -122,7 +122,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 3
         # vertices
@@ -147,7 +147,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
 
         #### 4
         # vertices
@@ -169,7 +169,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         
         #### 5
@@ -195,7 +195,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         fvMesh.addEdge("arc", block5.retEXEZ0(), [(bodyArc[0][0], bodyArc[0][1], z0-bodyArc[0][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block5.retEXEZE(), [(bodyArc[0][0], bodyArc[0][1], z0+bodyArc[0][1]/yMax*dZ)])
         
@@ -223,7 +223,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         fvMesh.addEdge("arc", block6.retEXEZ0(), [(bodyArc[1][0], bodyArc[1][1], z0-bodyArc[1][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block6.retEXEZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
         # fvMesh.addEdge("arc", block6.retEY0ZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
@@ -252,7 +252,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 8
         # vertices
@@ -275,7 +275,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 9
         # vertices
@@ -298,7 +298,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         fvMesh.addEdge("arc", block9.retEYEZ0(), [(bodyArc[3][0], bodyArc[3][1], z0-bodyArc[3][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block9.retEYEZE(), [(bodyArc[3][0], bodyArc[3][1], z0+bodyArc[3][1]/yMax*dZ)])
     
@@ -323,7 +323,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         fvMesh.addEdge("arc", block10.retEYEZ0(), [(bodyArc[2][0], bodyArc[2][1], z0-bodyArc[2][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block10.retEYEZE(), [(bodyArc[2][0], bodyArc[2][1], z0+bodyArc[2][1]/yMax*dZ)])
@@ -349,7 +349,7 @@ def prep2DMeshZhang(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY,
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         bottom = list()
         bottom.append(block11.retFYZ0())
@@ -529,20 +529,21 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
         p3 = 0.7
         p4 = 0.57
         # impGr = "14"
-        impGr = "6"
-        impGr = "2"
+        impGr = "20"
+        # impGr = "2"
         # impGr = "4"
         # impGr = "1"
         # impGr = "20"
         # impGr = "0.1"
         # invImpGr = "0.07"
         # invImpGr = "0.05"
-        # invImpGr = "0.16666"
+        invImpGr = "0.16666"
+        invImpGr = "0.05"
         # invImpGr = "0.6667"
         # invImpGr = "0.14"
         # invImpGr = "0.333"
         # invImpGr = "0.25"
-        invImpGr = "0.5"
+        # invImpGr = "0.5"
         # impGr = "0.16666"
         # invImpGr = "6"
     else:
@@ -925,7 +926,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 2
         # vertices
@@ -947,7 +948,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 3
         # vertices
@@ -972,7 +973,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
 
         #### 4
         # vertices
@@ -994,7 +995,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block4 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         
         #### 5
@@ -1020,7 +1021,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block5 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         fvMesh.addEdge("arc", block5.retEXEZ0(), [(bodyArc[0][0], bodyArc[0][1], z0-bodyArc[0][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block5.retEXEZE(), [(bodyArc[0][0], bodyArc[0][1], z0+bodyArc[0][1]/yMax*dZ)])
         
@@ -1048,7 +1049,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block6 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         fvMesh.addEdge("arc", block6.retEXEZ0(), [(bodyArc[1][0], bodyArc[1][1], z0-bodyArc[1][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block6.retEXEZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
         # fvMesh.addEdge("arc", block6.retEY0ZE(), [(bodyArc[1][0], bodyArc[1][1], z0+bodyArc[1][1]/yMax*dZ)])
@@ -1077,7 +1078,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block7 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 8
         # vertices
@@ -1100,7 +1101,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block8 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         #### 9
         # vertices
@@ -1123,7 +1124,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block9 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         fvMesh.addEdge("arc", block9.retEYEZ0(), [(bodyArc[3][0], bodyArc[3][1], z0-bodyArc[3][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block9.retEYEZE(), [(bodyArc[3][0], bodyArc[3][1], z0+bodyArc[3][1]/yMax*dZ)])
     
@@ -1148,7 +1149,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block10 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         fvMesh.addEdge("arc", block10.retEYEZ0(), [(bodyArc[2][0], bodyArc[2][1], z0-bodyArc[2][1]/yMax*dZ)])
         fvMesh.addEdge("arc", block10.retEYEZE(), [(bodyArc[2][0], bodyArc[2][1], z0+bodyArc[2][1]/yMax*dZ)])
@@ -1174,7 +1175,7 @@ def prep2DMeshNic(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, g
         # grading
         grading = [grX, grY, grZ]
         # create the block
-        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "bread")
+        block11 = fvMesh.addBlock(vertices, neighbours, nCells, grading, name = "solid")
         
         bottom = list()
         bottom.append(block11.retFYZ0())
@@ -1301,7 +1302,7 @@ def prep2DMeshSphereOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX
         if area2 <= 0:
             raise ValueError('Corners of the block are not ordered counter-clockwise: %s' % str(poly))
         vertices = [proj(p, -1) for p in poly] + [proj(p, 1) for p in poly]
-        return fvMesh.addBlock(vertices, [], nCells, grading, name = "bread")
+        return fvMesh.addBlock(vertices, [], nCells, grading, name = "solid")
 
     def addWallEdge(blk, pts):
         """ -- prescribes the free surface (edge between the 3rd and 4th vertex) in both wedge planes """
@@ -1415,7 +1416,7 @@ def prep2DMeshSphereOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX
 
 def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase,
                             coreFX=0.55, coreFY=0.45, splitAng=45, grWall="0.05", nPointsForEdge=40,
-                            aspect=1.0, dz=None, supTh=None, supExt=None, nSup=6, grSup="5.0",
+                            aspect=1.0, dz=None, supTh=None, supExt=None, nSup=10, grSup="1.0",
                             supPatch="mould", supCutType="patch", supName="mould"):
     """
     Four block O-grid plane mesh of a cylindrical dough (cross-section of an
@@ -1597,7 +1598,7 @@ def prep2DMeshCylinderOGrid(obloukL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, g
         """ -- extrusion of a 2D point into the plane closer (side = -1) or further (side = 1) from z0 """
         return [p[0], p[1], z0 + side*0.5*dz]
 
-    def addBlock2D(poly, nCells, grading, blkName = "bread"):
+    def addBlock2D(poly, nCells, grading, blkName = "solid"):
         """ -- extrusion of a 2D polygon (counter-clockwise) into a block of the plane mesh """
         area2 = sum(poly[i][0]*poly[(i+1) % 4][1] - poly[(i+1) % 4][0]*poly[i][1]
                     for i in range(4))

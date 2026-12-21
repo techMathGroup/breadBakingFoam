@@ -30,7 +30,9 @@ runDynSim = True    # -- run simulation
 # makeGeom = False # -- creation of the geometry for computation
 # runDynSim = False    # -- run simulation
 runPostProcess = True   # -- run post-processing
-runWithSlurm = True
+# runPostProcess = False   # -- run post-processing
+# runWithSlurm = True
+runWithSlurm = False
 
 withKynuti = True
 withKynuti = False
@@ -126,22 +128,22 @@ TOpenG = 65
 
 
 '''Numerics'''
-timeStep = 0.1    # -- computational time step
-plusTime1 = 0 # -- how long to run with deformation
+timeStep = 0.5    # -- computational time step
+plusTime1 = 2400 # -- how long to run with deformation
 plusTime2 = 0 # -- how long to run without deformation
-writeInt = 15   # -- how often to write results
+writeInt = 30   # -- how often to write results
 nIter = 100  # -- number of iterations in each time step
 dynSolver = 'breadBakingFoamMR'   # -- used solver
-nCores = 16 # -- number of cores to run the simulation
+nCores = 8 # -- number of cores to run the simulation
 
 # TRelaxAfter = 0.3
 
 # -- relaxation factors
 DRelax = 1
-TRelax =      0.3
-omegaCRelax = 0.3
-omegaVRelax = 0.3
-pGRelax =     0.3
+TRelax =      0.7
+omegaCRelax = 0.7
+omegaVRelax = 0.7
+pGRelax =     0.7
 DFinalRelax = 1
 
 '''Boundary conditions'''
@@ -155,9 +157,9 @@ TOven = 200+273
 fig, axs = plt.subplots(4, 1, figsize=(9, 21))  # figure with plots
 
 # outFolder = '../ZZ_cases/00_breads/x4_008_newTau_tau_%g_Dl_%g_kOp_%g_kCl_%g_torOp_%g_torCl_%g_lambdaS_%g_R0_%g_perm_%g/'%(tau1, Dl, kMPCOpen, kMPCClosed, tortOpen, tortClosed, lambdaS, R0, gasPermeabilityRaw)
-outFolder = '../ZZ_cases/02_00MRnic/99_gentle_ElFree_torC15k_aB_17_faster_CO2_095_etaRef_%g_mSStep_%g_pGFlux_DL_%g_nIterAfter_10_nIterBak_%g_prevKin_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_kMPC_%g/' %(etaRef, mSStep, Dl, nIter, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw,kMPCOpen)
+outFolder = '../ZZ_cases/02_00MRnic/90_gentle_ElFree_torC15k_aB_17_faster_CO2_095_etaRef_%g_mSStep_%g_pGFlux_DL_%g_nIterAfter_10_nIterBak_%g_prevKin_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_kMPC_%g/' %(etaRef, mSStep, Dl, nIter, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw,kMPCOpen)
 # outFolder = '../ZZ_cases/02_0nic/68_test/' 
-# outFolder = '../ZZ_cases/02_0nic/16_torC15k_aB_17_faster_CO2_095_etaRef_50000_mSStep_0.0004_pGFlux_DL_1.6e-09_nIterAfter_10_nIterBak_500_prevKin_permRaw_1e-17_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_65_bakCoeff_14_muVRaw_25000_nu_0.14_muInfRaw_250_kMPC_0.5/' 
+# outFolder = '../ZZ_cases/02_00MRnic/93_gentle_ElFree_torC15k_aB_17_faster_CO2_095_etaRef_50000_mSStep_0.0003_pGFlux_DL_1.6e-09_nIterAfter_10_nIterBak_300_prevKin_permRaw_5e-16_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_65_bakCoeff_14_muVRaw_25000_nu_0.14_muInfRaw_50_kMPC_0.5/' 
 
 # SCRIPT ITSELF (DO NOT EDIT)===========================================                       
 # -- create OpenFOAMCase object to change values in dictionaries
@@ -187,7 +189,7 @@ if prepBlockMesh:
     # prep2DMeshZhang(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
     # prep2DMeshNic(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
     # prep2DMeshSphereOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
-    prep2DMeshCylinderOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase, grWall="1.0", supTh=0.25*rLoaf)
+    prep2DMeshCylinderOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase, supTh=1e-3)
     
 
 # CHANGE THE PARAMETERS IN OPENFOAM DICTIONARIES========================
@@ -295,6 +297,7 @@ baseCase.setParameters(
         ['constant/mechanicalProperties', 'etaRef', str(etaRef), 'bread'],
         ['constant/mechanicalProperties', 'tau2', str(tau2), 'bread'],
         ['constant/mechanicalProperties', 'tGelat', str(tGelat), 'bread'],
+        ['system/decomposeParDict', 'numberOfSubdomains', str(nCores), ''],
     ]
 )
 
@@ -309,9 +312,24 @@ if makeGeom:
             # 'createPatch -overwrite > log.createPatch',
             'rm -rf 0',
             'cp -r 0.org 0',
+            'mkdir 0/solid/',
+            'mkdir 0/mould/',
             'splitMeshRegions -cellZones -overwrite > log.splitMeshRegions',
+            'cp 0/* 0/solid',
+            'cp 0/* 0/mould',
+            'rm 0/cellToRegion',
+            'rm 0/mould/cellToRegion',
+            'rm 0/solid/cellToRegion',
             # 'initPField > log.initP',
             'paraFoam -touch',
+            'mkdir constant/solid',
+            'mkdir system/solid',
+            'mkdir constant/mould',
+            'mkdir system/mould',
+            'cp constant/* constant/solid/',
+            'cp system/* system/solid/',
+            'cp constant/* constant/mould/',
+            'cp system/* system/mould/',
         ]
     )
 
@@ -320,12 +338,11 @@ if withKynuti:
         [
             ['system/controlDict', 'endTime', str(timeKynuti), ''],
             ['system/controlDict', 'deltaT', '%.5g'%timeStepKynuti, ''],
-            ['system/decomposeParDict', 'numberOfSubdomains', str(nCores), ''],
         ]
     )
     baseCase.runCommands(
         [
-            'decomposePar -allRegioons > log.decomposePar',
+            'decomposePar -allRegions > log.decomposePar',
         ]
     )
     if runWithSlurm:
@@ -360,7 +377,10 @@ if runDynSim:
         if not withKynuti:
             baseCase.runCommands(
                 [
-                    'decomposePar > log.decomposePar',
+                    # 'cp system/decomposeParDict system/solid/',
+                    # 'cp system/decomposeParDict system/mould/',
+                    'decomposePar -region solid > log.decomposePar',
+                    'decomposePar -region mould > log.decomposePar',
                 ]
             )
         if runWithSlurm:
@@ -468,10 +488,15 @@ if runPostProcess:
         else:
             baseCase.runCommands(
                 [
-                    # 'foamJob -parallel -screen postProcess -func "probeZhang" -dict system/probeZhang > log.postProcess',
+                    'foamJob -parallel -screen postProcess -func "probeZhang" -dict system/probeZhang -region solid > log.postProcess',
                     # 'foamJob -parallel -screen postProcess -func "patchIntegrate(CO2Flux,name=sides)" > log.CO2Flux',
                     'rm -rf processor*/0',
-                    'foamJob -parallel -screen intMoisture > log.intMoisture',
+                    'foamJob -parallel -screen intMoistureMR > log.intMoisture',
+                    'foamJob -parallel -screen TLFProbeMR  -parallel -point "(0.001941176470588231 0.009585798816568056 0)" > log.TPointA',
+                    'foamJob -parallel -screen TLFProbeMR  -parallel -point "(0.032 1e-6 0)" > log.TPointE',
+                    'foamJob -parallel -screen TLFProbeMR  -parallel -point "(0.0278 0.01 0)" > log.TPointD',
+                    'foamJob -parallel -screen postProcess -func "patchIntegrate(name=sides,field=jCO2Surf,jCO2Surf)" -parallel  -region solid > log.sides',
+                    'foamJob -parallel -screen postProcess -func "patchIntegrate(name=solid_to_mould,field=jCO2Surf,jCO2Surf)" -parallel -region solid > log.bottom',
                 ]
             )
 
@@ -484,7 +509,7 @@ if runPostProcess:
         latestTime = baseCase.latestParTime
     else:
         latestTime  = baseCase.latestTime
-    with open(baseCase.dir + '/postProcessing/probeZhang/%d/D'%latestTime, 'r') as fl:
+    with open(baseCase.dir + '/postProcessing/probeZhang/solid/%d/D'%latestTime, 'r') as fl:
         lines = fl.readlines()
         lines = lines[nProbes+1:]
         # print(lines)
@@ -501,14 +526,14 @@ if runPostProcess:
             rows.append(vectors)
 
     # -- Convert displacements to numpy array
-    D = np.array(rows)
+    D = -np.array(rows)
         
     # -- Load temperature and pressure profiles in probe points
-    probesT = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/%d/T'%latestTime, skiprows=nProbes+1)
-    probespG = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/%d/pG'%latestTime, skiprows=nProbes+1)
+    probesT = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/solid/%d/T'%latestTime, skiprows=nProbes+1)
+    probespG = np.loadtxt(baseCase.dir + '/postProcessing/probeZhang/solid/%d/pG'%latestTime, skiprows=nProbes+1)
     # CO2Out = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(CO2Flux,name=sides)/%d/surfaceFieldValue.dat'%latestTime, skiprows=6)
-    bottom = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(name=bottom,field=jCO2Surf,jCO2Surf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
-    sides = np.loadtxt(baseCase.dir + '/postProcessing/patchIntegrate(name=sides,field=jCO2Surf,jCO2Surf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
+    bottom = np.loadtxt(baseCase.dir + '/postProcessing/solid/patchIntegrate(name=solid_to_mould,field=jCO2Surf,jCO2Surf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
+    sides = np.loadtxt(baseCase.dir + '/postProcessing/solid/patchIntegrate(name=sides,field=jCO2Surf,jCO2Surf)/%d/surfaceFieldValue.dat'%latestTime, skiprows=5)
     simA = readDataFromLogFile("%s/log.TPointA" %(baseCase.dir), nCols=3)
     simD = readDataFromLogFile("%s/log.TPointD" %(baseCase.dir), nCols=3)
     simE = readDataFromLogFile("%s/log.TPointE" %(baseCase.dir), nCols=3)
