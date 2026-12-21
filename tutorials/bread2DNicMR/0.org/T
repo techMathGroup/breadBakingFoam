@@ -69,6 +69,41 @@ boundaryField
     }
     "(mouldOuter|mouldCut)"
     {
-        type zeroGradient;
+        type            externalWallHeatFluxTemperature;
+
+        mode            coefficient;
+
+        Ta              constant 473;
+        h               constant 25;
+
+        kappaMethod     function;
+        kappaValue      constant 1.4;
+        alphaValue      constant 100;
+        // type fixedValue;
+
+        value           uniform 300;
+    }
+    solid_to_mould
+    {
+        type            compressible::turbulentTemperatureCoupledBaffleMixed;
+
+        Tnbr            T;
+
+        kappaMethod     lookup;
+        kappa           lambdaEff;
+
+        value           uniform 300;
+    }
+    mould_to_solid
+    {
+        type            compressible::turbulentTemperatureCoupledBaffleMixed;
+
+        Tnbr            T;
+
+        kappaMethod     function;
+        kappaValue      constant 1.4;
+        alphaValue      constant 100;
+
+        value           uniform 300;
     }
 }

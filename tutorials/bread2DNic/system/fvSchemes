@@ -70,7 +70,7 @@ divSchemes
 
 laplacianSchemes
 {
-    default            Gauss linear corrected 0.7;
+    default            Gauss linear limited corrected 0.3;
     // default            none;
     // default           Gauss linear corrected 0.7;
     // laplacian(DD,D)                                                 Gauss linear corrected 0.7;
@@ -98,9 +98,9 @@ interpolationSchemes
 {
     // default             none;
     default             linear;
-    // interpolate(impK)   linear;
-    // interpolate(jC) upwind jCFlux;    
-    // permIntrp upwind jGFlux;    
+    interpolate(impK)   linear;
+    interpolate(jC) SuperBee jCFlux;    
+    permIntrp SuperBee jGFlux;    
     // // permIntrp linear;    
     // DEffcInterp linear;    
     // interpolate(omegaC) linear;

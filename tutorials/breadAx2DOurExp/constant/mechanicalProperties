@@ -31,6 +31,7 @@ mechanical
         lambdaInfRaw       lambdaInfRaw [ 1 -1 -2 0 0 0 0 ] 1000;
         muV1Raw          muV1Raw [ 1 -1 -2 0 0 0 0 ] 3000;
         muV2Raw          muV2Raw [ 1 -1 -2 0 0 0 0 ] 3000;
+        etaRef          etaRef [ 1 -1 -1 0 0 0 0 ] 3000;
         lambdaVRaw      lambdaVRaw [ 1 -1 -2 0 0 0 0 ] 6000;
         muInfBaked        muInfBaked [ 1 -1 -2 0 0 0 0 ] 12500;
         lambdaInfBaked     lambdaInfBaked [ 1 -1 -2 0 0 0 0 ] 40000;

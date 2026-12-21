@@ -63,7 +63,7 @@ boundaryField
             outOfBounds warn;
         }
         DFieldName      DEffvM; // -- name of the diffusion coeficient field
-
+        type zeroGradient;
     }
 }
 

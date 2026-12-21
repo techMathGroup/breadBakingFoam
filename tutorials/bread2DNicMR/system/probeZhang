@@ -21,6 +21,6 @@ probeZhang
     // Mandatory entries
     type                probes;
     libs                (sampling);
-    probeLocations      ((0.0324 1e-6 0));
+    probeLocations      ((-0.0324 1e-6 0));
     fields              (T D pG);
 }

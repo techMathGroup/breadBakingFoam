@@ -92,6 +92,15 @@ boundaryField
     {
         type zeroGradient;
     }
+
+        solid_to_mould
+    {
+        type            zeroGradient;
+    }
+        mould_to_solid
+    {
+        type zeroGradient;
+    }
 }
 
 

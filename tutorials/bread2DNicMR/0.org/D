@@ -61,6 +61,18 @@ boundaryField
         // type            fixedDisplacementZeroShear;
         value           uniform (0 0 0);
     }
+        solid_to_mould
+    {
+                type            fixedValue;
+        // type            fixedDisplacementZeroShear;
+        value           uniform (0 0 0);
+    }
+        mould_to_solid
+    {
+                type            fixedValue;
+        // type            fixedDisplacementZeroShear;
+        value           uniform (0 0 0);
+    }
 
 }
 
