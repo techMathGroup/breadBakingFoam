@@ -62,7 +62,7 @@ lambdaS = 0.42
 # gasPermeabilityRaw = 3.7e-14
 gasPermeabilityRaw = 4.5e-14
 gasPermeabilityRaw = 0.1e-13
-gasPermeabilityRaw = 7e-18
+gasPermeabilityRaw = 1e-16
 # gasPermeabilityRaw = 1.5e-14
 # gasPermeabilityRaw = 0.3e-14
 # gasPermeabilityRaw = 2e-14
@@ -127,11 +127,11 @@ TOpenG = 65
 
 
 '''Numerics'''
-timeStep = 0.5    # -- computational time step
+timeStep = 0.25    # -- computational time step
 plusTime1 = 2400 # -- how long to run with deformation
 plusTime2 = 0 # -- how long to run without deformation
 writeInt = 15   # -- how often to write results
-nIter = 75  # -- number of iterations in each time step
+nIter = 100  # -- number of iterations in each time step
 dynSolver = 'breadBakingFoam'   # -- used solver
 nCores = 8 # -- number of cores to run the simulation
 
@@ -139,10 +139,10 @@ nCores = 8 # -- number of cores to run the simulation
 
 # -- relaxation factors
 DRelax = 1
-TRelax =      0.7
-omegaCRelax = 0.7
-omegaVRelax = 0.7
-pGRelax =     0.7
+TRelax =      0.1
+omegaCRelax = 0.1
+omegaVRelax = 0.1
+pGRelax =     0.1
 DFinalRelax = 1
 
 '''Boundary conditions'''
@@ -156,7 +156,7 @@ TOven = 200+273
 fig, axs = plt.subplots(4, 1, figsize=(9, 21))  # figure with plots
 
 # outFolder = '../ZZ_cases/00_breads/x4_008_newTau_tau_%g_Dl_%g_kOp_%g_kCl_%g_torOp_%g_torCl_%g_lambdaS_%g_R0_%g_perm_%g/'%(tau1, Dl, kMPCOpen, kMPCClosed, tortOpen, tortClosed, lambdaS, R0, gasPermeabilityRaw)
-outFolder = '../ZZ_cases/02_nic/83_torCl10000_gentle_ElFree_torC15k_aB_17_faster_CO2_095_etaRef_%g_mSStep_%g_pGFlux_DL_%g_nIterAfter_10_nIterBak_%g_prevKin_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_kMPC_%g/' %(etaRef, mSStep, Dl, nIter, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw,kMPCOpen)
+outFolder = '../ZZ_cases/02_nic/80_testNU_etaRef_%g_mSStep_%g_pGFlux_DL_%g_nIterAfter_10_nIterBak_%g_prevKin_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_kMPC_%g/' %(etaRef, mSStep, Dl, nIter, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw,nu,muInfRaw,kMPCOpen)
 # outFolder = '../ZZ_cases/02_0nic/68_test/' 
 # outFolder = '../ZZ_cases/02_nic/84_torCl10000_gentle_ElFree_torC15k_aB_15_faster_CO2_095_etaRef_50000_mSStep_0.0002_pGFlux_DL_1.6e-09_nIterAfter_10_nIterBak_75_prevKin_permRaw_1e-17_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_65_bakCoeff_14_muVRaw_25000_nu_0.14_muInfRaw_50_kMPC_0.5/' 
 
@@ -188,7 +188,7 @@ if prepBlockMesh:
     # prep2DMeshZhang(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
     # prep2DMeshNic(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
     # prep2DMeshSphereOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase)
-    prep2DMeshCylinderOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase, grWall="0.2")
+    prep2DMeshCylinderOGrid(arcL, rLoaf, hLoaf, x0, y0, z0, dA, dX, dY, dZ, grX, grY, grZ, baseCase, grWall="0.5")
     
 
 # CHANGE THE PARAMETERS IN OPENFOAM DICTIONARIES========================

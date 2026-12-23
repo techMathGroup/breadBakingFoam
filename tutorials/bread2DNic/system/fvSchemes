@@ -99,8 +99,8 @@ interpolationSchemes
     // default             none;
     default             linear;
     interpolate(impK)   linear;
-    interpolate(jC) SuperBee jCFlux;    
-    permIntrp SuperBee jGFlux;    
+    interpolate(jC) upwind jCFlux;    
+    permIntrp upwind jGFlux;    
     // // permIntrp linear;    
     // DEffcInterp linear;    
     // interpolate(omegaC) linear;

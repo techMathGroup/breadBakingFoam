@@ -135,11 +135,11 @@ relaxationFactors
         // D 0.9999;
         // T 0.9999;
         // DFinal 0.1;
-        omegaV                  0.5;
-        omegaC                  0.5;
-        moisture                0.5;
-        T                       0.5;
-        pG                      0.98;
+        // omegaV                  0.5;
+        // omegaC                  0.5;
+        // moisture                0.5;
+        // T                       0.5;
+        // pG                      0.98;
         // DFinal 0.95;
     }
 }

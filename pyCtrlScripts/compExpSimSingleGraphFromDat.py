@@ -107,6 +107,13 @@ def saveFigPostProcess(kynuti, simDir, latestTime=6000):
     x_exp_w = expData[:,0]
     # loss_exp = (expData['weightData'][30,1] - expData['weightData'][:,1])
     y_exp_w = expData[:, expMois]
+    mLInit = 159.9/2
+    mSInit = 336.6/2
+    loss_exp = mLInit - y_exp_w * mSInit
+    
+    mLInit = 207.3/2
+    mSInit = 268.98/2
+    y_exp_w = (mLInit - loss_exp) / mSInit
     ax2.plot(x_exp_w, y_exp_w, color='k', linewidth=2, label='Exp Moisture')
     save_for_latex(os.path.join(out_dir, 'moisture_exp.dat'), x_exp_w, y_exp_w, "Time(min)\tMoistureRatio")
 
@@ -131,7 +138,7 @@ def saveFigPostProcess(kynuti, simDir, latestTime=6000):
     ax2.set_ylabel('Moisture (dry basis)', fontsize=12)
     ax2.set_title(f"Moisture Content", fontsize=14, fontweight='bold')
     ax2.grid(True, alpha=0.3)
-    ax2.set_ylim(0.3, 0.5)
+    # ax2.set_ylim(0.3, 0.5)
     ax2.set_xlim(0, 25)
     ax2.legend()
 

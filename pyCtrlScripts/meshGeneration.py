@@ -523,13 +523,14 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
 
 
 
-    p1 = 0.45
+    p1 = 0.6
     if not nonDeform:
         p2 = 0.7
-        p3 = 0.7
-        p4 = 0.57
+        p3 = 0.8
+        p4 = 0.5
         # impGr = "14"
-        impGr = "20"
+        impGr = "5"
+        impGr2 = "5"
         # impGr = "2"
         # impGr = "4"
         # impGr = "1"
@@ -537,8 +538,8 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
         # impGr = "0.1"
         # invImpGr = "0.07"
         # invImpGr = "0.05"
-        invImpGr = "0.16666"
-        invImpGr = "0.05"
+        invImpGr = "0.2"
+        # invImpGr = "0.025"
         # invImpGr = "0.6667"
         # invImpGr = "0.14"
         # invImpGr = "0.333"
@@ -551,11 +552,11 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
         p3 = 0.8
         p4 = 0.4
         # impGr = "6"
-        impGr = "0.16666"
+        imxpGr = "0.16666"
         invImpGr = "6"
 
 
-    nasobekX = 1.4
+    nasobekX = 1
 
     rInZ = p1 * rLoaf2
     rInY = p1 * rLoaf1
@@ -602,7 +603,7 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
     nCells = [nCX, nCY, nCZ]
 
     # grading
-    grading = [impGr, grY, grZ]
+    grading = [impGr2, grY, grZ]
 
     # create the block
     block1 = fvMesh.addBlock(vertices, neighbours, nCells, grading)
@@ -629,7 +630,7 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
     nCells = [nCX, nCY2, nCZ]
 
     # grading
-    grading = [impGr, invImpGr, grZ]
+    grading = [impGr2, invImpGr, grZ]
 
     # create the block
     block2 = fvMesh.addBlock(vertices, neighbours, nCells, grading)
@@ -706,7 +707,7 @@ def prep3DMeshOurExp(rLoaf1, rLoaf2, hLoaf, dX, dY, dZ, grX, grY, grZ, baseCase,
     nCells = [nCX, nCY, nCY2]
 
     # grading
-    grading = [impGr, grY, invImpGr]
+    grading = [impGr2, grY, invImpGr]
 
     # create the block
     block3 = fvMesh.addBlock(vertices, neighbours, nCells, grading)

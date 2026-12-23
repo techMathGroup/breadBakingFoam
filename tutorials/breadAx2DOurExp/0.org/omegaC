@@ -16,7 +16,7 @@ FoamFile
 
 dimensions      [0 0 0 0 0 0 0];
 
-internalField   uniform 0.01;
+internalField   uniform 0.0;
 
 boundaryField
 {
@@ -46,6 +46,8 @@ boundaryField
             outOfBounds warn;
         }
         DFieldName      DEffcM; // -- name of the diffusion coeficient field
+        type fixedValue;
+        value uniform 0.00039;
 	}
 
     bottom
@@ -65,6 +67,8 @@ boundaryField
         }
         DFieldName      DEffcM; // -- name of the diffusion coeficient field
         type zeroGradient;
+        //         type fixedValue;
+        // value uniform 0.00039;
 	}
 }
 

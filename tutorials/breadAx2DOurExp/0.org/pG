@@ -32,6 +32,16 @@ boundaryField
     {
         type fixedValue;
         value $internalField;
+        //         type breadPGMixed;
+        // // kM              0.01;   // -- mass transfer coefficient
+        // kM              1e-4;   // -- mass transfer coefficient
+        // pGInf            1e5;   // -- oven temperature
+
+        // // -- mixed BC mandatory entires
+        // refValue        uniform 1e5;
+        // refGradient     uniform 0;
+        // valueFraction   uniform 0;
+        // value           uniform 1e5;
     }
     "(wedgeZ0|wedgeZE)"
 	{

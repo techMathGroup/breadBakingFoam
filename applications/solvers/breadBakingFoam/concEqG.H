@@ -35,7 +35,7 @@ fvScalarMatrix pGEq
     // - fvc::laplacian(J * Finv & jDATilda, omegaAir)
 
     // + fvc::div(jCFlux.oldTime())
-    - fvc::div(jCFlux)
+    // - fvc::div(jCFlux)
 
     // - fvc::div(jCFlux * 3)
 

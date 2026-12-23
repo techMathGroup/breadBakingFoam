@@ -43,17 +43,17 @@ alpha = Foam::atan((T / dummyT - TOpen - 273.15) / (deltaTOpen)) / Foam::constan
 
 forAll(alpha, cellI)
 {
-    if (T[cellI] < 57+273)
+    if (T[cellI] < TOpen.value() - 5 +273)
     {
         alpha[cellI] = SMALL;    
     } 
-    else if (T[cellI] > 67+273)
+    else if (T[cellI] > TOpen.value() + 5+ 273)
     {
         alpha[cellI] = 1 - SMALL;
     }
     else
     {
-        alpha[cellI] = 1.0 / 10.0 * (T[cellI] - 273.0) - (62.0 - 5.0) / 10.0;
+        alpha[cellI] = 1.0 / 10.0 * (T[cellI] - 273.0) - (TOpen.value() - 5.0) / 10.0;
     }
 }
 alpha.correctBoundaryConditions();
@@ -66,6 +66,7 @@ kMPC.correctBoundaryConditions();
 awPSat = aw * pSat;
 awPSat.correctBoundaryConditions();
 pV = pG * yV;
+// pV = pG.oldTime() * yV;
 pV.correctBoundaryConditions();
 
 // -- evaporation rate

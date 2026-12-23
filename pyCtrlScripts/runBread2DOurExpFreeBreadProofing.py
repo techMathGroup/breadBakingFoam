@@ -47,8 +47,8 @@ for expNum in range(1):
     '''Internal transport parameters'''
     DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
     Dl = 1.6e-9  # -- liquid water difusivity in the dough
-    tortOpen = 1  # -- tortuosity
-    tortClosed = 20000   # -- tortuosity (not used)
+    tortOpen = 1.5  # -- tortuosity
+    tortClosed = 50000   # -- tortuosity (not used)
 
     # -- heat conductivity of the dough material with porosity 0, i.e. the 
     # -- absolute term in equation (5) in 
@@ -57,7 +57,7 @@ for expNum in range(1):
 
     # -- intrinsic gas permeabilities of raw and baked bread
     gasPermeabilityRaw = 0.5e-15
-    gasPermeabilityRaw = 1e-18
+    gasPermeabilityRaw = 1e-17
     # gasPermeabilityRaw = 2e -15
     gasPermeabilityBaked = 1e-11
 
@@ -69,10 +69,11 @@ for expNum in range(1):
     CpL = 4200  # -- liquid phase
 
     # -- mass density for the individual phases
-    rhoS = 909
+    rhoS = 695
 
     # -- initial dough volumetric fraction
-    alphaD0 = 0.87 
+    alphaD0 = 0.888
+
     if not proofing:
         alphaD0 = 0.43
         rhoS = 1387
@@ -102,7 +103,7 @@ for expNum in range(1):
     '''Mechanical properties'''
     withDeformation = 1 # -- turn on (1) /off (0) deformation
 
-    nu = 0.14   # -- Poisson ratio
+    nu = 0.4   # -- Poisson ratio
     # nu = 0.42   # -- Poisson ratio
     E = 30000   # -- Youngs modulus (legacy -- not used) 
     muInfRaw = 147   # kappa = 2*mu*nu/(1-2*nu)   
@@ -110,8 +111,8 @@ for expNum in range(1):
     # muInfRaw = 200   # kappa = 2*mu*nu/(1-2*nu)   
     # muV1Raw = 15600 
     # muV1Raw = 7400 
-    muV1Raw = 25000 
-    etaRef = 50000
+    muV1Raw = 7400 
+    etaRef = 2*muV1Raw
     bakedCoeff = 25
     bakedCoeff = 14
     # tau1 = 1.6
@@ -125,16 +126,16 @@ for expNum in range(1):
     if proofing:
         timeProofing = 2400
     else:
-        timeProofing = 200
-    timeStepProofing = 10 # -- computational time step for proofing
-    timeStepSim = 0.25  # -- computational time step for deformable simulation
+        timeProofing = 1
+    timeStepProofing = 2 # -- computational time step for proofing
+    timeStepSim = 0.5  # -- computational time step for deformable simulation
     timeStepSimNonDef = 0.25  # -- computational time step non-deformable simulation
     plusTime1 = 1300 # -- how long to run with deformation 
     plusTime2 = 0 # -- how long to run without deformation
 
     writeInt = 30   # -- how often to write results
     writeIntProofing = 200    # -- how often to write results during proofing
-    nIterProofing = 200  # -- number of iterations in each time step
+    nIterProofing = 50  # -- number of iterations in each time step
     nIterSim = 100  # -- number of iterations in each time step
     nIterSimNonDef = 200  # -- number of iterations in each time step
     dynSolver = 'breadBakingFoam'   # -- used solver
@@ -153,13 +154,15 @@ for expNum in range(1):
     omegaVRelaxKyn = 0.7
     omegaCRelaxKyn = 0.7
     pGRelaxKyn = 0.7
+    TRelaxKyn = 0.7
 
     # -- deformation simulation
-    omegaVRelax = 0.7
-    omegaCRelax = 0.7
-    pGRelax = 0.7
+    omegaVRelax = 0.1
+    omegaCRelax = 0.1
+    moistureRelax = 0.1
+    TRelax = 0.1
+    pGRelax = 0.1
     DRelax = 1
-    TRelaxKyn = 0.7
 
     # -- non-deformation simulation
     pGRelaxNonDef = 0.9
@@ -168,8 +171,8 @@ for expNum in range(1):
     TNonDef = 1
 
     '''Boundary and initial conditions'''
-    TProofing = 301
-    TStart = 298
+    TProofing = 303.5
+    TStart = 301
     TTop = 200
     TBottom = 200
 
@@ -178,13 +181,13 @@ for expNum in range(1):
     kMBottomOmega = 0.01
 
     alphaG = 10 # -- external heat transfer coeficient 
-    alphaG = 20 # -- external heat transfer coeficient 
-    alphaGBottom = 20   # -- external heat transfer coeficient 
+    alphaG = 17 # -- external heat transfer coeficient 
+    alphaGBottom = 14   # -- external heat transfer coeficient 
     
 
     # outFolder = '../ZZ_cases/01OurSims/895_kmpc01CpS1800TOpen65_visco_0.753moist_nIterAfter_10_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
-    outFolder = '../ZZ_cases/01_OurSims/92_TProof299_lessNItAf_pGRel1_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
-    # outFolder = '../ZZ_cases/01OurSims/874_pGZG_lessNItAf_pGRel1_nIterBak_200_tS_5_prevKin_mu0_DRKyn_1_nIterKyn_200_TStart_298_permRaw_7e-16_permBak_1e-11_tau_3.4_bTau_10_bForSv_1_TOpenG_65_bakCoeff_14_muVRaw_50000_nu_0.14_muInfRaw_350_R0_0.0012/' 
+    outFolder = '../ZZ_cases/01_OurSims/24_coarse_mSGR5_zg_nIterBak_%g_tS_%g_prevKin_mu0_DRKyn_%g_nIterKyn_%g_TStart_%g_permRaw_%g_permBak_%g_tau_%g_bTau_%g_bForSv_%g_TOpenG_%g_bakCoeff_%g_muVRaw_%g_nu_%g_muInfRaw_%g_R0_%g/' %(nIterSim, timeStepProofing, DRelaxKyn, nIterProofing, TStart, gasPermeabilityRaw, gasPermeabilityBaked, tau1, bakedForTau, bakedForSV, TOpenG, bakedCoeff, muV1Raw, nu, muInfRaw, R0)
+    # outFolder = '../ZZ_cases/01_OurSims/27_01test/' 
 
 
     '''Post-processing'''
@@ -227,178 +230,179 @@ for expNum in range(1):
         # prep3DMeshOurExp(experiments[expNum]['rLoafKynuti'], experiments[expNum]['rLoafKynuti'], experiments[expNum]['hLoafKynuti'], dX, dY, dZ, grX, grY, grZ, baseCase, for2DExtrude=False, up=0)
         # prep3DMeshForSnappy(1e-4, rLoaf1, 1e-4, rLoaf2, 1e-4, hLoaf, dA, baseCase, for2DExtrude=False)
 
-    # CHANGE THE PARAMETERS IN OPENFOAM DICTIONARIES========================
-    # 1) BOUNDARY CONDITIONS
-    # -- change in tutorial case
-    baseCase.setParameters(
-        [
-            ['0.org/omegaV', 'kM', str(kMSidesOmega), 'sides'],
-            ['0.org/omegaV', 'kM', str(kMBottomOmega), 'bottom'],
-            # ['0.org/omegaV', 'kM', str(kMBottomOmega), 'bottom2'],
-            ['0.org/omegaC', 'kM', str(kMSidesOmega), 'sides'],
-            ['0.org/omegaC', 'kM', str(kMBottomOmega), 'bottom'],
-            # ['0.org/omegaC', 'kM', str(kMBottomOmega), 'bottom2'],
-            # ['0.org/pG', 'kM', str(kMSides), 'sides'],
-            # ['0.org/pG', 'kM', str(kMBottom), 'bottom'],
-            # ['0.org/pG', 'kM', str(kMBottom), 'bottom2'],
-            ['0.org/T', 'alpha', str(alphaG), 'sides'],
-            ['0.org/T', 'alpha', str(alphaGBottom), 'bottom'],
-            # ['0.org/T', 'alpha', str(alphaGBottom), 'bottom2'],
-            # ['0.org/alphaL', 'internalField', 'uniform %g'% (alphaL), ''],
-            # ['0.org/alphaS', 'internalField', 'uniform %g'% (alphaS), ''],
-            ['0.org/T', 'internalField', 'uniform %g'% (TStart), ''],
-        ]
-    )
-
-    # -- get the external temperature
-    # cleanDataInRange = loadDataFrame(expDir, experiments[expNum])
-    # bakingCurve = getTemps(cleanDataInRange, 4)
-    bakingCurve = np.array([[0, 200], [10000, 200]])
-
-    # -- change external temperature
-    with open(os.path.join(baseCase.dir, "constant", "TInfTable"), "w") as fl:
-        fl.writelines("(\n")
-        # if not nonDeform:
-        fl.writelines("\t(0\t%f)\n"%TProofing)
-        fl.writelines("\t(%d\t%f)\n"%(timeProofing, TProofing))
-        bakingCurve[:, 1] = TTop
-        for i in range(bakingCurve.shape[0]):
-            # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1]))
-            fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1] + 273.15))
-        # else:
-        #     for i in range(bakingCurve.shape[0]):
-        #         fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60, bakingCurve[i,1] + 273.15))
-        fl.writelines(")\n")
-
-    with open(os.path.join(baseCase.dir, "constant", "TInfTableBottom"), "w") as fl:
-        fl.writelines("(\n")
-        # if not nonDeform:
-        fl.writelines("\t(0\t%f)\n"%TProofing)
-        fl.writelines("\t(%d\t%f)\n"%(timeProofing, TProofing))
-        bakingCurve[:, 1] = TBottom
-        for i in range(bakingCurve.shape[0]):
-            # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1]))
-            # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, 10 + bakingCurve[i,1] + 273.15))
-            fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1] + 273.15))
-        # else:
-        #     for i in range(bakingCurve.shape[0]):
-        #         fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60, bakingCurve[i,1] + 273.15))
-        fl.writelines(")\n")
-
-    # 2) constant/transportProperties
-    baseCase.setParameters(
-        [
-            ['constant/transportProperties', 'withDeformation', str(withDeformation), ''],
-            ['constant/transportProperties', 'gasPermeabilityRaw', str(gasPermeabilityRaw), ''],
-            ['constant/transportProperties', 'gasPermeabilityBaked', str(gasPermeabilityBaked), ''],
-            ['constant/transportProperties', 'tortOpen', str(tortOpen), ''],
-            ['constant/transportProperties', 'tortClosed', str(tortClosed), ''],
-            ['constant/transportProperties', 'alphaD0', str(alphaD0), ''],
-            ['constant/transportProperties', 'TOpenG', str(TOpenG), ''],
-        ]
-    )
-
-    # 3) constant/thermophysicalProperties
-    baseCase.setParameters(
-        [
-            ['constant/thermophysicalProperties', 'lambda', str(lambdaS), 'solid'],
-            ['constant/thermophysicalProperties', 'rho', str(rhoS), 'solid'],
-            ['constant/thermophysicalProperties', 'Cp', str(CpS), 'solid'],
-            # ['constant/thermophysicalProperties', 'rho', str(rhoL), 'liquid'],
-            ['constant/thermophysicalProperties', 'Cp', str(CpL), 'liquid'],
-            ['constant/thermophysicalProperties', 'Cp', str(CpG), 'CO2'],
-            ['constant/thermophysicalProperties', 'Cp', str(CpVapor), 'vapor'],
-            ['constant/thermophysicalProperties', 'D', str(DFree), 'transport'],
-            ['constant/thermophysicalProperties', 'Dl', str(Dl), 'transport'],
-        ]
-    )
-
-    # 4) constant/reactiveProperties
-    # -- parameters for evaporation and CO2 generation
-    baseCase.setParameters(
-        [
-            ['constant/reactiveProperties', 'kMPCOpen', str(kMPCOpen), 'evaporation'],
-            ['constant/reactiveProperties', 'kMPCClosed', str(kMPCClosed), 'evaporation'],
-            ['constant/reactiveProperties', 'evCoef1', str(evCoef1), 'evaporation'],
-            ['constant/reactiveProperties', 'evCoef2', str(evCoef2), 'evaporation'],
-            ['constant/reactiveProperties', 'R0', str(R0), 'fermentation'],
-            ['constant/reactiveProperties', 'Tm', str(Tm), 'fermentation'],
-            ['constant/reactiveProperties', 'deltaT', str(deltaT), 'fermentation'],
-            ['constant/reactiveProperties', 'nCoef', str(n), 'evaporation'],
-            # ['constant/reactiveProperties', 'TGelEv', str(tGelatEv), 'gelatization'],
-            # ['constant/reactiveProperties', 'alphaKept', str(alphaKept), 'gelatization']
-        ]
-    )
-            
-    # 5 system/controlDict
-    baseCase.setParameters(
-        [
-            # ['system/controlDict', 'endTime', str(plusTime1), ''],
-            ['system/controlDict', 'endTime', str(timeProofing), ''],
-            ['system/controlDict', 'deltaT', '%.5g'%timeStepProofing, ''],
-            ['system/controlDict', 'writeInterval', '%.5g'%writeIntProofing, ''],
-        ]
-    )
-
-    # 6) fvSolutions
-    baseCase.setParameters(
-        [
-            ['system/fvSolution', 'nOuterCorrectors', str(nIterProofing), 'PIMPLE'],
-            ['system/fvSolution', 'D', str(DRelaxKyn), 'fields'],
-            ['system/fvSolution', 'DFinal', str(DFinalRelax), 'fields'],
-            ['system/fvSolution', 'omegaV', str(omegaVRelaxKyn), 'fields'],
-            ['system/fvSolution', 'omegaC', str(omegaCRelaxKyn), 'fields'],
-            ['system/fvSolution', 'T', str(TRelaxKyn), 'fields'],
-            ['system/fvSolution', 'pG', str(pGRelaxKyn), 'fields'],
-        ]
-    )
-
-    # 7) mechanical properties
-    baseCase.setParameters(
-        [
-            ['constant/mechanicalProperties', 'nu', str(nu), 'bread'],
-            ['constant/mechanicalProperties', 'E', str(E), 'bread'],
-            ['constant/mechanicalProperties', 'muInfRaw', str(muInfRaw), 'bread'],
-            ['constant/mechanicalProperties', 'lambdaInfRaw', str(lambdaInfRaw), 'bread'],
-            ['constant/mechanicalProperties', 'muV1Raw', str(muV1Raw), 'bread'],
-            ['constant/mechanicalProperties', 'etaRef', str(etaRef), 'bread'],
-            ['constant/mechanicalProperties', 'muV2Raw', str(muV2Raw), 'bread'],
-            ['constant/mechanicalProperties', 'lambdaVRaw', str(lambdaVRaw), 'bread'],
-            ['constant/mechanicalProperties', 'muInfBaked', str(muInfBaked), 'bread'],
-            ['constant/mechanicalProperties', 'lambdaInfBaked', str(lambdaInfBaked), 'bread'],
-            ['constant/mechanicalProperties', 'tau1', str(tau1), 'bread'],
-            ['constant/mechanicalProperties', 'bakedForTau', str(bakedForTau), 'bread'],
-            ['constant/mechanicalProperties', 'bakedForSV', str(bakedForSV), 'bread'],
-            ['constant/mechanicalProperties', 'tau2', str(tau2), 'bread'],
-            ['constant/mechanicalProperties', 'tGelat', str(tGelat), 'bread'],
-        ]
-    )
-
-    # -- prepare geom
-    if makeGeom:
-        baseCase.runCommands(
+    if runDynSim:
+        # CHANGE THE PARAMETERS IN OPENFOAM DICTIONARIES========================
+        # 1) BOUNDARY CONDITIONS
+        # -- change in tutorial case
+        baseCase.setParameters(
             [
-                'chmod 755 ./* -R',
-                'blockMesh > log.blockMesh',
+                ['0.org/omegaV', 'kM', str(kMSidesOmega), 'sides'],
+                ['0.org/omegaV', 'kM', str(kMBottomOmega), 'bottom'],
+                # ['0.org/omegaV', 'kM', str(kMBottomOmega), 'bottom2'],
+                ['0.org/omegaC', 'kM', str(kMSidesOmega), 'sides'],
+                ['0.org/omegaC', 'kM', str(kMBottomOmega), 'bottom'],
+                # ['0.org/omegaC', 'kM', str(kMBottomOmega), 'bottom2'],
+                # ['0.org/pG', 'kM', str(kMSides), 'sides'],
+                # ['0.org/pG', 'kM', str(kMBottom), 'bottom'],
+                # ['0.org/pG', 'kM', str(kMBottom), 'bottom2'],
+                ['0.org/T', 'alpha', str(alphaG), 'sides'],
+                ['0.org/T', 'alpha', str(alphaGBottom), 'bottom'],
+                # ['0.org/T', 'alpha', str(alphaGBottom), 'bottom2'],
+                # ['0.org/alphaL', 'internalField', 'uniform %g'% (alphaL), ''],
+                # ['0.org/alphaS', 'internalField', 'uniform %g'% (alphaS), ''],
+                ['0.org/T', 'internalField', 'uniform %g'% (TStart), ''],
             ]
         )
-        # if nonDeform:
-        #     baseCase.runCommands(
-        #         [
-        #             'snappyHexMesh -overwrite > log.snappyHexMesh',
-        #         ]
-        #     )
-        baseCase.runCommands(
-            [   
-                # 'snappyHexMesh -overwrite > log.snappyHexMesh',
-                'extrudeMesh > log.extrudeMesh',
-                # 'topoSet > log.topoSet',
-                # 'createPatch -overwrite > log.createPatch',
-                'rm -rf 0',
-                'cp -r 0.org 0',
-                'paraFoam -touch',
+
+        # -- get the external temperature
+        # cleanDataInRange = loadDataFrame(expDir, experiments[expNum])
+        # bakingCurve = getTemps(cleanDataInRange, 4)
+        bakingCurve = np.array([[0, 200], [10000, 200]])
+
+        # -- change external temperature
+        with open(os.path.join(baseCase.dir, "constant", "TInfTable"), "w") as fl:
+            fl.writelines("(\n")
+            # if not nonDeform:
+            fl.writelines("\t(0\t%f)\n"%TProofing)
+            fl.writelines("\t(%d\t%f)\n"%(timeProofing, TProofing))
+            bakingCurve[:, 1] = TTop
+            for i in range(bakingCurve.shape[0]):
+                # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1]))
+                fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1] + 273.15))
+            # else:
+            #     for i in range(bakingCurve.shape[0]):
+            #         fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60, bakingCurve[i,1] + 273.15))
+            fl.writelines(")\n")
+
+        with open(os.path.join(baseCase.dir, "constant", "TInfTableBottom"), "w") as fl:
+            fl.writelines("(\n")
+            # if not nonDeform:
+            fl.writelines("\t(0\t%f)\n"%TProofing)
+            fl.writelines("\t(%d\t%f)\n"%(timeProofing, TProofing))
+            bakingCurve[:, 1] = TBottom
+            for i in range(bakingCurve.shape[0]):
+                # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1]))
+                # fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, 10 + bakingCurve[i,1] + 273.15))
+                fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60+timeProofing+0.1, bakingCurve[i,1] + 273.15))
+            # else:
+            #     for i in range(bakingCurve.shape[0]):
+            #         fl.write("\t(%.5g\t%.5g)\n"%(bakingCurve[i,0]*60, bakingCurve[i,1] + 273.15))
+            fl.writelines(")\n")
+
+        # 2) constant/transportProperties
+        baseCase.setParameters(
+            [
+                ['constant/transportProperties', 'withDeformation', str(withDeformation), ''],
+                ['constant/transportProperties', 'gasPermeabilityRaw', str(gasPermeabilityRaw), ''],
+                ['constant/transportProperties', 'gasPermeabilityBaked', str(gasPermeabilityBaked), ''],
+                ['constant/transportProperties', 'tortOpen', str(tortOpen), ''],
+                ['constant/transportProperties', 'tortClosed', str(tortClosed), ''],
+                ['constant/transportProperties', 'alphaD0', str(alphaD0), ''],
+                ['constant/transportProperties', 'TOpenG', str(TOpenG), ''],
             ]
         )
+
+        # 3) constant/thermophysicalProperties
+        baseCase.setParameters(
+            [
+                ['constant/thermophysicalProperties', 'lambda', str(lambdaS), 'solid'],
+                ['constant/thermophysicalProperties', 'rho', str(rhoS), 'solid'],
+                ['constant/thermophysicalProperties', 'Cp', str(CpS), 'solid'],
+                # ['constant/thermophysicalProperties', 'rho', str(rhoL), 'liquid'],
+                ['constant/thermophysicalProperties', 'Cp', str(CpL), 'liquid'],
+                ['constant/thermophysicalProperties', 'Cp', str(CpG), 'CO2'],
+                ['constant/thermophysicalProperties', 'Cp', str(CpVapor), 'vapor'],
+                ['constant/thermophysicalProperties', 'D', str(DFree), 'transport'],
+                ['constant/thermophysicalProperties', 'Dl', str(Dl), 'transport'],
+            ]
+        )
+
+        # 4) constant/reactiveProperties
+        # -- parameters for evaporation and CO2 generation
+        baseCase.setParameters(
+            [
+                ['constant/reactiveProperties', 'kMPCOpen', str(kMPCOpen), 'evaporation'],
+                ['constant/reactiveProperties', 'kMPCClosed', str(kMPCClosed), 'evaporation'],
+                ['constant/reactiveProperties', 'evCoef1', str(evCoef1), 'evaporation'],
+                ['constant/reactiveProperties', 'evCoef2', str(evCoef2), 'evaporation'],
+                ['constant/reactiveProperties', 'R0', str(R0), 'fermentation'],
+                ['constant/reactiveProperties', 'Tm', str(Tm), 'fermentation'],
+                ['constant/reactiveProperties', 'deltaT', str(deltaT), 'fermentation'],
+                ['constant/reactiveProperties', 'nCoef', str(n), 'evaporation'],
+                # ['constant/reactiveProperties', 'TGelEv', str(tGelatEv), 'gelatization'],
+                # ['constant/reactiveProperties', 'alphaKept', str(alphaKept), 'gelatization']
+            ]
+        )
+                
+        # 5 system/controlDict
+        baseCase.setParameters(
+            [
+                # ['system/controlDict', 'endTime', str(plusTime1), ''],
+                ['system/controlDict', 'endTime', str(timeProofing), ''],
+                ['system/controlDict', 'deltaT', '%.5g'%timeStepProofing, ''],
+                ['system/controlDict', 'writeInterval', '%.5g'%writeIntProofing, ''],
+            ]
+        )
+
+        # 6) fvSolutions
+        baseCase.setParameters(
+            [
+                ['system/fvSolution', 'nOuterCorrectors', str(nIterProofing), 'PIMPLE'],
+                ['system/fvSolution', 'D', str(DRelaxKyn), 'fields'],
+                ['system/fvSolution', 'DFinal', str(DFinalRelax), 'fields'],
+                ['system/fvSolution', 'omegaV', str(omegaVRelaxKyn), 'fields'],
+                ['system/fvSolution', 'omegaC', str(omegaCRelaxKyn), 'fields'],
+                ['system/fvSolution', 'T', str(TRelaxKyn), 'fields'],
+                ['system/fvSolution', 'pG', str(pGRelaxKyn), 'fields'],
+            ]
+        )
+
+        # 7) mechanical properties
+        baseCase.setParameters(
+            [
+                ['constant/mechanicalProperties', 'nu', str(nu), 'bread'],
+                ['constant/mechanicalProperties', 'E', str(E), 'bread'],
+                ['constant/mechanicalProperties', 'muInfRaw', str(muInfRaw), 'bread'],
+                ['constant/mechanicalProperties', 'lambdaInfRaw', str(lambdaInfRaw), 'bread'],
+                ['constant/mechanicalProperties', 'muV1Raw', str(muV1Raw), 'bread'],
+                ['constant/mechanicalProperties', 'etaRef', str(etaRef), 'bread'],
+                ['constant/mechanicalProperties', 'muV2Raw', str(muV2Raw), 'bread'],
+                ['constant/mechanicalProperties', 'lambdaVRaw', str(lambdaVRaw), 'bread'],
+                ['constant/mechanicalProperties', 'muInfBaked', str(muInfBaked), 'bread'],
+                ['constant/mechanicalProperties', 'lambdaInfBaked', str(lambdaInfBaked), 'bread'],
+                ['constant/mechanicalProperties', 'tau1', str(tau1), 'bread'],
+                ['constant/mechanicalProperties', 'bakedForTau', str(bakedForTau), 'bread'],
+                ['constant/mechanicalProperties', 'bakedForSV', str(bakedForSV), 'bread'],
+                ['constant/mechanicalProperties', 'tau2', str(tau2), 'bread'],
+                ['constant/mechanicalProperties', 'tGelat', str(tGelat), 'bread'],
+            ]
+        )
+
+        # -- prepare geom
+        if makeGeom:
+            baseCase.runCommands(
+                [
+                    'chmod 755 ./* -R',
+                    'blockMesh > log.blockMesh',
+                ]
+            )
+            # if nonDeform:
+            #     baseCase.runCommands(
+            #         [
+            #             'snappyHexMesh -overwrite > log.snappyHexMesh',
+            #         ]
+            #     )
+            baseCase.runCommands(
+                [   
+                    # 'snappyHexMesh -overwrite > log.snappyHexMesh',
+                    'extrudeMesh > log.extrudeMesh',
+                    # 'topoSet > log.topoSet',
+                    # 'createPatch -overwrite > log.createPatch',
+                    'rm -rf 0',
+                    'cp -r 0.org 0',
+                    'paraFoam -touch',
+                ]
+            )
 
     # RUN THE SIMULATION====================================================
     if runDynSim:
@@ -439,6 +443,8 @@ for expNum in range(1):
                     ['system/fvSolution', 'nOuterCorrectors', str(nIterSim), 'PIMPLE'],
                     ['system/fvSolution', 'omegaV', str(omegaVRelax), 'fields'],
                     ['system/fvSolution', 'omegaC', str(omegaCRelax), 'fields'],
+                    ['system/fvSolution', 'moisture', str(moistureRelax), 'fields'],
+                    ['system/fvSolution', 'T', str(TRelax), 'fields'],
                     ['system/fvSolution', 'D', str(DRelax), 'fields'],
                     ['system/fvSolution', 'pG', str(pGRelax), 'fields'],
                     ['system/controlDict', 'writeInterval', '%.5g'%writeInt, ''],
@@ -531,7 +537,7 @@ for expNum in range(1):
             if runWithSlurm:
                 baseCase.runCommands(
                     [
-                        'srun -n%d  initShape -parallel > log.initShape'%(nCores),
+                        # 'srun -n%d  initShape -parallel > log.initShape'%(nCores),
                         'rm -rf processor*/0',
                         'srun -n%d  postProcess -parallel -func "probeOur" -dict system/probeOur > log.postProcess'%(nCores),
                         'srun -n%d  TLFProbe -parallel -point "(1e-3 1e-3 0)" > log.TPoint6'%(nCores),
@@ -542,7 +548,7 @@ for expNum in range(1):
             else:
                 baseCase.runCommands(
                     [
-                        'foamJob -parallel -screen initShape > log.initShape',
+                        # 'foamJob -parallel -screen initShape > log.initShape',
                         'rm -rf processor*/0',
                         'foamJob -parallel -screen postProcess -func "probeOur" -dict system/probeOur > log.postProcess',
                         'foamJob -parallel -screen TLFProbe -point "(1e-3 1e-3 0)" > log.TPoint6',

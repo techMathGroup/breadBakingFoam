@@ -111,15 +111,19 @@ int main(int argc, char *argv[])
             //         + omegaC * (jDCTilda & fvc::grad(omegaC)) 
             //         + omegaAir * (jDATilda & fvc::grad(omegaAir)));
 
-            jC = - ((jDVTilda & fvc::grad(omegaV)) 
-                    + (jDCTilda & fvc::grad(omegaC)) 
-                    + (jDATilda & fvc::grad(omegaAir)));
+            jC = - J * ((jDVTilda & ( Finv.T() & fvc::grad(omegaV))) 
+                    + (jDCTilda & (Finv.T() & fvc::grad(omegaC))) 
+                    + (jDATilda & (Finv.T() & fvc::grad(omegaAir))));
             jC.correctBoundaryConditions();
             jCFlux =  fvc::interpolate(jC) & physics->mesh().Sf();
 
+            if (iter < nItersAfter)
+            // if (pimple.finalIter())
+            {
                 if (withDeformation == 1)
                 {
-                    for (int i = 0; i < nItersAfter; ++i)
+                    // for (int i = 0; i < nItersAfter; ++i)
+                    for (int i = 0; i < 1; ++i)
                     {                    
                         // -- deformation laws --> solids4foam with custom visco-elastic model
                         physics->evolve();
@@ -141,12 +145,22 @@ int main(int argc, char *argv[])
 
                         alphaG = 1.0 - alphaD;
                         alphaG.correctBoundaryConditions();
+
+                        // -- overall gas-phase balance
+                        // #include "concEqG.H"
                         
                     }
                 }
-
+            }
+            
             // -- overall gas-phase balance
             #include "concEqG.H"
+
+                        // -- gas density calculation
+            rhoG = Mg / univR / T * pG;
+            // rhoG = molMC / univR / T * pG;
+            rhoG.correctBoundaryConditions();
+
 
             // -- species conservation
             #include "concEqC.H"

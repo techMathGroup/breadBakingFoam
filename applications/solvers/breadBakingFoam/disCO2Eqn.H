@@ -8,7 +8,7 @@ fvScalarMatrix CO2inLEqn
 
     ==
 
-    fvm::laplacian(rhoL * DClWl * J * (Finv & Finv.T()), XCO2InL)
+    // fvm::laplacian(rhoL * DClWl * J * (Finv & Finv.T()), XCO2InL)
 
     // -- dissolution
     - fvm::Sp(J * kCO2VSF * (1e5 / kH / molMC.value() * dummyP), XCO2InL)
